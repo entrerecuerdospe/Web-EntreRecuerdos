@@ -1,0 +1,7 @@
+# Arquitectura
+
+Next.js App Router sirve páginas estáticas y POST /api. Los componentes consultan el servidor por acciones JSON o multipart. El servidor valida origen, sesión y formato. La función shop solo admite rutas específicas de Storage y PostgREST. Auth responde directamente al servidor Next.
+
+PostgreSQL ejecuta commerce dentro de una transacción con bloqueo asesor. Cada variante es una fila de items con categoría textual, compatibilidades y stock. Los importes se guardan en céntimos. La mejor promoción por unidad se aplica una vez. El pedido guarda líneas históricas y preferencias de pago. Reservar incrementa reserved. Aprobar descuenta stock y aumenta sold una vez. Rechazar permite reenvío. Al consultar se liberan reservas vencidas fuera de revisión.
+
+Mensajes, pedidos y panel se actualizan mediante consultas periódicas. El chat identifica al navegador por cookie. El panel obtiene colecciones completas. El registro de auditoría conserva acciones de gestión.

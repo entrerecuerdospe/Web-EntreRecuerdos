@@ -23,7 +23,7 @@ export default function Create(){
  useEffect(()=>{if(current>0)window.scrollTo(0,0)},[current])
  async function reserve(method:string){
  wait(true);warn("")
- try{const o=await api<Order>("create",{...fields,box:id,products:chosen.map(i=>({id:i.id,qty:qty[i.id]})),method,total});show(o)}
+ try{const o=await api<Order>("create",{...fields,phone:fields.phone.replace(/\s/g,""),box:id,products:chosen.map(i=>({id:i.id,qty:qty[i.id]})),method,total});show(o)}
  catch(e){warn(e instanceof Error?e.message:"Revisa tu conexión e inténtalo otra vez.");state.reload();go(1)}
  finally{wait(false)}
  }
@@ -53,9 +53,9 @@ export default function Create(){
  <button className="cta">Continuar al pago</button></form>:current===4?<>
  <p>{fields.name} · {fields.phone}</p><p>{fields.address}</p><p>{fields.notes}</p>
  <p>Al elegir el método se genera tu ticket y se reserva la caja durante {s.minutes} minutos. El equipo verificará el pago.</p>
- {s.yape&&s.qr&&s.number&&s.holder&&<button className="cta" disabled={busy||!valid} onClick={()=>reserve("yape")}>Reservar con Yape</button>}
- {s.bank&&s.bank_holder&&s.account&&s.bank_name&&<button className="cta" disabled={busy||!valid} onClick={()=>reserve("bank")}>Reservar con transferencia</button>}
- {!((s.yape&&s.qr&&s.number&&s.holder)||(s.bank&&s.bank_holder&&s.account&&s.bank_name))&&<p>No hay métodos de pago disponibles.</p>}</>:<button disabled={!valid} className="cta" onClick={()=>go(current+1)}>Continuar</button>}
+ {s.yape&&<button className="cta" disabled={busy||!valid} onClick={()=>reserve("yape")}>Reservar con Yape</button>}
+ {s.bank&&<button className="cta" disabled={busy||!valid} onClick={()=>reserve("bank")}>Reservar con transferencia</button>}
+ {!((s.yape)||(s.bank))&&<p>No hay métodos de pago disponibles.</p>}</>:<button disabled={!valid} className="cta" onClick={()=>go(current+1)}>Continuar</button>}
  <button className="back" disabled={busy} onClick={()=>go(current-1)}>Volver</button></>}
  {error&&<p role="alert">{error}</p>}
  </section></Shell>

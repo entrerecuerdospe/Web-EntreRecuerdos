@@ -67,7 +67,7 @@ button:disabled{opacity:.55;cursor:not-allowed}
 .store .sheet h1{color:var(--wine);margin-bottom:1.5rem}
 .store .sheet h2{margin-top:2rem}
 .store .sheet p{margin:.75rem 0}
-.store .sheet a,.store .sheet button:not(.cta,.counter button,.collection button){color:var(--wine);text-decoration:underline}
+.store .sheet a:not(.cta),.store .sheet button:not(.cta,.counter button,.collection button){color:var(--wine);text-decoration:underline}
 .store .sheet .parcel{max-width:145px;margin:1rem auto;animation:arrive .5s ease-out}
 .store .sheet .waiting .lid{animation:wait 2s ease-in-out infinite alternate}
 .store .row{border-bottom:1px solid var(--beige);padding:.85rem 0}
@@ -77,6 +77,7 @@ button:disabled{opacity:.55;cursor:not-allowed}
 .store .counter b,.store .sheet h3{animation:arrive .25s ease-out}
 .store label{display:block;margin-top:1rem;font-weight:600}
 .store :is(input,textarea){display:block;background:var(--white);border:1px solid var(--muted);border-radius:5px;padding:.75rem;width:100%;margin-top:.3rem;font-weight:400}
+.store input::placeholder{color:var(--muted)}
 .store input::file-selector-button{color:var(--wine);margin-right:.5rem;text-decoration:underline}
 .store meter{display:block;width:100%;height:1.3rem}
 .store meter::-webkit-meter-optimum-value{background:var(--wine);transition:width .3s}
