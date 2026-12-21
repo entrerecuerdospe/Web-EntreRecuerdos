@@ -15,3 +15,9 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 Upgrade reminders emitted by this project's installed Next.js CLI during `next dev` or `next build` are part of the `experimental.agentUpgrade` workflow. Follow these reminders' instructions while respecting user instructions declining upgrades.
 
 <!-- END:nextjs-agent-upgrade -->
+
+## Entre Recuerdos
+- Usa Node 24, npm y TypeScript estricto. Comprueba npm test, npm run lint, npm run typecheck y npm run build.
+- Usa únicamente el proyecto dedicado. Nunca pongas datos de prueba en el esquema comercial.
+- Cambios de SQL en migraciones nuevas. No publiques credenciales, datos de clientes ni imágenes de comprobantes.
+- Lee docs/SECURITY.md y docs/ADMINISTRATION.md antes de cambiar permisos o estados.

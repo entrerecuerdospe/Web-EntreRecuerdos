@@ -98,6 +98,14 @@ export async function POST(req:NextRequest){
  }
  }
  const result=await invoke()
+ if(a==="catalog"){
+ const settings=result.settings as Record<string,unknown>
+ for(const key of ["account","cci","bank_holder","bank_name","qr","number","holder"])delete settings[key]
+ }
+ if((a==="track"||a==="create")&&result.details){
+ const details=result.details as Record<string,unknown>
+ for(const key of result.method==="bank"?["qr","number","holder"]:["account","cci","bank_name","bank_holder"])delete details[key]
+ }
  if(["catalog","track","create"].includes(a)){
  const data=(result.settings||result.details) as Record<string,unknown>
  if(!data.yape||result.method==="bank")for(const k of ["qr","number","holder"])delete data[k]
@@ -109,4 +117,3 @@ export async function POST(req:NextRequest){
  return NextResponse.json({error:err.message},{status:err.status,headers})
  }
 }
-
