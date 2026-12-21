@@ -1,0 +1,76 @@
+﻿.er-admin {
+ min-height:100svh;
+ font: 1rem/1.55 var(--font-sans);
+ color:var(--ink);
+ background:var(--ivory);
+ font-variant-numeric:tabular-nums;
+ overflow-wrap:anywhere;
+}
+.er-admin :is(h1,h2,h3) {
+ font-family:var(--font-serif);
+ color:var(--wine);
+ font-weight:600;
+ letter-spacing:-.02em;
+ line-height:1.1;
+}
+.er-admin h1{font-size:clamp(2.4rem,5vw,4rem);margin-right:auto}
+.er-admin h2{font-size:2rem;margin:1.6rem 0 1rem}
+.er-admin h3{font-size:1.6rem;margin:1rem 0}
+.er-admin a{text-decoration:underline;text-underline-offset:.25em;color:var(--wine)}
+.er-admin .login {
+ max-width:27rem;
+ margin:auto;
+ padding:clamp(2rem,9svh,7rem) 1.5rem;
+ text-align:center;
+}
+.er-admin img{margin:0 auto 1.8rem}
+.er-admin form{display:grid;gap:1rem;margin-block:1.5rem;text-align:left}
+.er-admin :is(button,summary){cursor:pointer;min-height:44px}
+.er-admin button {
+ padding:.6rem 1rem;
+ color:var(--wine);
+ font-weight:600;
+ border-radius:.4rem;
+ background:transparent;
+ border:1px solid var(--beige);
+ transition:background-color .15s ease;
+}
+.er-admin button:is(:hover,[aria-current]){background:var(--blush);color:var(--ink)}
+.er-admin button.primary{background:var(--wine);color:var(--white);border-color:transparent}
+.er-admin button.primary:hover{background:var(--ink)}
+.er-admin button:disabled{opacity:.65;cursor:wait}
+.er-admin label{display:grid;gap:.3rem;font-size:.925rem;font-weight:500}
+.er-admin :is(input,textarea,select){
+ width:100%;max-width:100%;min-width:0;min-height:46px;
+ font:400 1rem/1.4 var(--font-sans);background:var(--white);
+ border:1px solid var(--muted);border-radius:.375rem;padding:.55rem .65rem;
+}
+.er-admin input[type=file]::file-selector-button{color:var(--wine);font-weight:600;cursor:pointer;margin-right:.7rem}
+.er-admin input[type=checkbox]{width:1.2rem;height:1.2rem;min-height:auto;accent-color:var(--wine)}
+.er-admin .check{display:flex;gap:.75rem;align-items:center;padding-block:.75rem}
+.er-admin :focus-visible{outline:3px solid var(--wine);outline-offset:3px}
+.er-admin .desk{display:grid;grid-template-columns:14rem minmax(0,1fr);max-width:100rem;margin:auto}
+.er-admin aside{background:var(--white);padding:1.75rem 1rem;position:sticky;top:0;height:100svh;overflow:auto}
+.er-admin nav{display:grid;gap:.2rem}
+.er-admin nav button{text-align:left;border:none;white-space:nowrap}
+.er-admin .work{padding:clamp(1.2rem,4vw,4rem)}
+.er-admin .row{display:flex;flex-wrap:wrap;gap:.75rem;align-items:center;margin-block:1rem}
+.er-admin .gridform{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,15rem),1fr));gap:1rem}
+.er-admin :is(fieldset,label,.gridform>*,.row>*,aside,form){min-width:0}
+.er-admin .stats{background:var(--white);padding:1.5rem;margin-block:1.75rem;border-left:4px solid var(--rose)}
+.er-admin .stats h2{margin-top:0}
+.er-admin .stats strong{float:right}
+.er-admin .entry{border-bottom:1px solid var(--beige);padding:1rem 0}
+.er-admin summary{padding:.6rem 0;color:var(--wine)}
+.er-admin .notice:not(:empty){position:sticky;top:.25rem;background:var(--blush);color:var(--ink);padding:.8rem;margin:.75rem 0;z-index:1}
+.er-admin pre{white-space:pre-wrap;font-size:.875rem}
+.er-admin [role=log] p{white-space:pre-wrap}
+@media(max-width:800px){
+ .er-admin .desk{display:block}
+ .er-admin aside{position:static;height:auto;padding:.75rem}
+ .er-admin aside img{width:100px;margin-bottom:.5rem}
+ .er-admin nav{display:flex;overflow:auto}
+ .er-admin .row h1{width:100%}
+}
+@media(prefers-reduced-motion:reduce){.er-admin button{transition:none}}
+

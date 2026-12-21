@@ -1,0 +1,21 @@
+POST /api JSON {action,...fields}, returns raw JSON or non-2xx {error:string}. Ids UUID strings, amounts INTEGER CENTIMOS. Cookies automatic guest, ticket scoped to same browser + token.
+catalog -> {items:Item[],settings:Settings,reviews:Review[],discounts:Discount[]}
+Item{id,kind:'box'|'product',name,description,image,category,variant,dimensions,eta,price:number,stock:number,reserved:number,sold:number,space:number,min:number,max:number,boxes:string[] (empty=all),active:boolean,archived:boolean}. available=stock-reserved. Discount{id,item_id,percent:number(0-100 integer),amount:number(fixed centimos),minimum:number(qty),starts,ends(ISO dates nullable),active:boolean}. best unit discount wins rounded nearest. Settings{brand,logo,whatsapp,instagram,facebook,email,hours,headline,yape:boolean,number,holder,qr,bank:boolean,bank_name,bank_holder,account,cci,minutes:number,verification,delivery:boolean,fee:number,open:boolean}. Review{id,rating,comment,published}.
+create {box:string,products:[{id,qty:number}],name,phone,address,notes,method:'yape'|'bank',total:number} -> Order + {token}
+track {code,token?} -> Order {id,code,created_at,expires_at,name,phone,address,notes,method,total,fee,discount,lines:[{id,name,qty,price,discount(unit),kind}],payment:'pending'|'review'|'confirmed'|'rejected',status:'received'|'waiting'|'preparing'|'ready'|'completed'|'cancelled',reason,eta,archived:boolean,internal(admin only),details:Settings}
+proof multipart FormData action=proof,code,token?,file,reference -> {ok:true}. review {code,token?,rating,comment}
+messages {} -> Message[] {id,guest,body,staff:boolean,created_at,code,closed:boolean,seen:boolean}; send {body,code?}
+Admin login {email,password}; logout; recover {email}; reset {access_token,password} from /admin#access_token
+dashboard -> catalog shape plus orders:Order[], proofs:[{id,code,reference,hash,path,created_at}], audit:[{actor,action,data,created_at}],messages:Message[]
+save {table:'items'|'discounts'|'settings'|'reviews',data:object} full row omit id for insert. remove {id} item. signed {path}->{url}. upload multipart action=upload,file -> {url}. update {code,status?,payment?,reason?,internal?,archived?,address?,phone?}. reply {guest,body}. close {guest,closed:boolean}. seen {guest?} admin sends guest, customer omit.
+## Operación
+
+La ruta valida el origen, limita el cuerpo y llama a Supabase en el servidor. La función commerce acepta exclusivamente la identidad que envía el servidor. Mantener el servicio y la pasarela restringidos. La cookie er_guest dura 90 días. Las claves de seguimiento se entregan al crear cada pedido y la base guarda únicamente su resumen. El panel usa er_admin hasta que vence el token emitido por Supabase. El acceso requiere una fila en admins vinculada a auth.users y una sesión válida.
+
+La reserva vence durante la siguiente operación de tienda, seguimiento o gestión una vez superado el plazo. El estado review conserva la reserva durante la comprobación humana. El rechazo concede un plazo nuevo. Confirmar convierte la reserva en venta. Para conservar la trazabilidad, las reservas originales quedan relacionadas con el ticket. Cancelar solo se admite antes de confirmar el ingreso. Una devolución posterior requiere gestión fuera de la aplicación.
+
+El historial de precios y los datos de pago usados se guardan en orders.lines y orders.details. Cada combinación de producto y variante tiene stock propio en items. La categoría es texto. Las conversaciones se agrupan por guest. Auditoría e historial de estados usan audit. La lectura de la tienda y del panel usa encuestas periódicas. El panel carga la colección completa, por lo que conviene paginar en servidor antes de acumular grandes volúmenes.
+
+## Pruebas aisladas
+
+Ejecutar node --experimental-transform-types --test tests/gateway.test.mjs. Ejecutar supabase/tests/checkout.sql en una instalación de prueba tras aplicar migraciones. La transacción revierte las filas, pero las secuencias avanzan. Para concurrencia, usar una instancia local desechable en 127.0.0.1 puerto 54321 con TEST_DISPOSABLE=yes y TEST_SERVICE_KEY en el entorno y ejecutar node supabase/tests/concurrency.mjs. Descartar esa instancia tras la prueba.
