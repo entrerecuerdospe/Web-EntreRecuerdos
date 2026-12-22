@@ -1,10 +1,10 @@
 "use client"
 import Link from "next/link"
 import Image from "next/image"
-import {ArrowRight,ChevronDown,Gift,HeartHandshake,PackageCheck,Sparkle,Star} from "lucide-react"
+import {ArrowRight,ArrowUpRight,ChevronDown,Gift,HeartHandshake,PackageCheck,Sparkle,Star} from "lucide-react"
 import {Shell,Boxes} from "./shell"
 import {useCatalog} from "./shop"
-import {Collection,products} from "./collection"
+import {Collection,Photo,products} from "./collection"
 
 const guide=[
  ["Elige una caja","Compara los tamaños y el espacio disponible para tus detalles."],
@@ -27,7 +27,7 @@ export default function Home(){
  <div className="hero-copy">
  <p className="eyebrow"><Sparkle size={15} fill="currentColor" aria-hidden/>Boutique de regalos</p>
  <h1>{data?.settings.headline||<>Pequeños detalles,<br/><em>grandes recuerdos.</em></>}</h1>
- <p className="lead">Elige un detalle para ti o arma una caja con todo lo que le encanta a esa persona especial.</p>
+ <p className="lead">Elige un detalle para ti o combina tus favoritos en una caja.</p>
  <div className="hero-actions">
  <Link className="cta" href="/crear?modo=caja"><Gift size={20} aria-hidden/>Arma tu caja</Link>
  <Link className="back" href="/catalogo">Ver catálogo <ArrowRight size={18} aria-hidden/></Link>
@@ -40,16 +40,25 @@ export default function Home(){
  <li><PackageCheck/><span><strong>Seguimiento del pedido</strong>Consulta el avance con tu ticket</span></li>
  </ul></div>
  {state.failed&&<p className="wrap load-failure" role="alert">No pudimos consultar la disponibilidad. <button className="back" onClick={state.reload}>Reintentar</button></p>}
- {categories.length>0&&<section className="wrap families"><h2>Explora por categoría</h2>
- <div>{categories.map(c=><Link key={c.id} href={"/catalogo?categoria="+encodeURIComponent(c.id)}>{c.name}<ArrowRight size={19}/></Link>)}</div></section>}
+ {categories.length>0&&<section className="wrap families">
+  <div className="family-heading"><div><p className="eyebrow">Encuentra tu próximo detalle</p><h2>Explora por categoría</h2></div><p>Una selección para regalar o guardar para ti.</p></div>
+  <div className="category-editorial">{categories.map(c=><Link className="category-story" key={c.id} href={"/catalogo?categoria="+encodeURIComponent(c.id)}>
+    <span className="category-photo"><Photo src={c.image||undefined} alt={c.image?c.name:""}/></span>
+    <span className="category-caption"><span>{c.name}</span><ArrowUpRight size={20} aria-hidden/></span>
+  </Link>)}</div>
+ </section>}
  {data&&featured.length>0&&<section className="wrap picks"><div className="section-top"><h2>Detalles destacados</h2><Link className="back" href="/catalogo">Ver todos <ArrowRight size={17}/></Link></div><Collection items={featured} data={data}/></section>}
  {data&&<Boxes data={data}/>}
- <section id="como" className="guide wrap"><p className="eyebrow"><Sparkle size={13} aria-hidden/>Cómo funciona<Sparkle size={13} aria-hidden/></p>
- <h2>Un regalo en tres pasos</h2>
- <ol>{guide.map(([title,text],index)=><li key={title}>
- <Image unoptimized src={"/brand/paso-"+(index+1)+".webp"} alt="" width={180} height={180}/>
- <div><h3><span>0{index+1}</span>{title}</h3><p>{text}</p></div></li>)}</ol>
- <Link className="back" href="/crear?modo=caja">Empezar mi caja <ArrowRight size={18}/></Link></section>
+ <section id="como" className="guide"><div className="wrap guide-layout">
+  <header className="guide-intro"><p className="eyebrow"><Sparkle size={13} aria-hidden/>Cómo funciona</p>
+   <h2>Un regalo en tres pasos</h2><p>Elige, combina y revisa tu creación antes de hacer el pedido.</p>
+   <Link className="back" href="/crear?modo=caja">Empezar mi caja <ArrowRight size={18}/></Link>
+  </header>
+  <ol>{guide.map(([title,text],index)=><li key={title}>
+   <span className="guide-step">Paso {index+1}</span>
+   <Image unoptimized src={"/brand/paso-"+(index+1)+".webp"} alt="" width={180} height={180}/>
+   <div><h3>{title}</h3><p>{text}</p></div></li>)}</ol>
+ </div></section>
  {!!reviews?.length&&<section className="wrap opinions"><h2>Opiniones</h2>{reviews.map(r=><blockquote key={r.id}><span aria-label={r.rating+" de 5 estrellas"}>{Array.from({length:r.rating},(_,i)=><Star key={i} size={16} aria-hidden/>)}</span>{r.comment}</blockquote>)}</section>}
  <section className="faq" id="preguntas"><div className="wrap">
  <div><h2>Preguntas frecuentes</h2><a href="#contacto" className="back">Hablar con el equipo <ArrowRight size={17}/></a></div>

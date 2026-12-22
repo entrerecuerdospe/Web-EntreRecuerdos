@@ -1,5 +1,9 @@
 # Movimiento · Base de fase 03
 
+## Ajustes editoriales · Fase 04
+
+Las fotografías administradas de categoría tienen un acercamiento corto al hover y la flecha acompaña la acción. No hay movimiento automático ni movimiento ligado al scroll. Los enlaces conservan su foco visible y el sistema global anula transiciones con `prefers-reduced-motion`. Las tres filas de guía no dependen de animación para explicar orden o estado.
+
 El objetivo es reconocer una selección y mantener la orientación durante la compra.
 
 - --ease define 180 ms con salida suave para color, bordes, flechas y estados de acción. Las fotos de catálogo admiten un acercamiento de 1.035 durante 360 ms dentro del marco reservado.

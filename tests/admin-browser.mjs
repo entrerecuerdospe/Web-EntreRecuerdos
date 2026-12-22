@@ -8,6 +8,7 @@ try {
   page.setDefaultTimeout(5000)
   const db={role:"catalog",categories:[],items:[],discounts:[],messages:[]}
   let session=false
+  let serviceDown=true
   const errors=[]
   page.on("pageerror",e=>errors.push(e.message))
   await page.route("**/*",async route=>{
@@ -17,6 +18,7 @@ try {
       if(action==="login")return route.fulfill({json:{factor:{id:"test"}}})
       if(action==="mfa")session=true
       if(!session)return route.fulfill({status:401,json:{error:"Acceso restringido"}})
+      if(action==="dashboard"&&serviceDown)return route.fulfill({status:503,json:{error:"Servicio no disponible"}})
       if(action==="save")db[table].push({...data,id:crypto.randomUUID(),sold:0,reserved:0})
       return route.fulfill({json:action==="dashboard"?db:{ok:true}})
     }
@@ -32,6 +34,10 @@ try {
   await button("Iniciar sesión").click()
   await field("totp").fill("123456")
   await button("Verificar acceso").click()
+  await page.getByRole("heading",{name:"Servicio administrativo no disponible"}).waitFor()
+  assert.equal(await field("email").count(),0)
+  serviceDown=false
+  await button("Volver a intentar").click()
   await button("Productos").click()
   assert.equal(await button("Pagos").count(),0)
   assert.equal(await button("Accesos").count(),0)

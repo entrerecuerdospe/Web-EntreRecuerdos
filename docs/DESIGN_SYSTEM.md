@@ -1,5 +1,9 @@
 # Sistema de diseño · Fase 03
 
+## Composición editorial · Fase 04
+
+La portada mantiene la combinación Cormorant Garamond/DM Sans y los tokens existentes. El escaparate de categorías usa una retícula de 12 columnas con anchos alternos; las imágenes vienen del campo administrado de cada categoría y conservan el recorte proporcional del marco. En móvil la retícula pasa a dos columnas. El paso a paso deja las tarjetas iguales y se convierte en una lista editorial con ilustración, texto y etiqueta de paso en filas separadas. No se agregan colores de identidad, familias tipográficas ni dependencias.
+
 La implementación en src/app/globals.css define los valores comunes. boutique.css contiene composiciones públicas. crear/builder.css y private.css resuelven compra y seguimiento. admin/admin.css usa una escala más compacta. Se mantiene un tema claro explícito.
 
 ## Color y lectura

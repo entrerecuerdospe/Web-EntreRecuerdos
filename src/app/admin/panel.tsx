@@ -48,11 +48,11 @@ export default function Panel() {
     const n = ++seq.current
     try {
       const data = await request<Dashboard>('dashboard')
-      if (n === seq.current) { setDb(data); setTab(current => sections(data.role).includes(current) ? current : sections(data.role)[0]); setMode('login') }
+      if (n === seq.current) { setDb(data); setTab(current => sections(data.role).includes(current) ? current : sections(data.role)[0]); setMode('ready') }
     } catch (e) {
       if (n !== seq.current) return
       if (e instanceof ApiError && [401, 403].includes(e.status)) { setDb(undefined); setMode('login'); setTab(tabs[0]) }
-      else { setMode('login'); setNotice(showError(e)) }
+      else { setMode('service'); setNotice(showError(e)) }
     }
   }, [])
   useEffect(() => {
@@ -105,6 +105,16 @@ export default function Panel() {
     requestAnimationFrame(()=>{ title.current?.focus({preventScroll:true}); window.scrollTo(0,0) })
   }
   const status = <p role="status" className="notice">{busy ? 'Procesando…' : notice}</p>
+  if (!db && mode === 'service') return <section className="login">{logo}
+    <div className="login-form">
+      <p className="admin-kicker"><ShieldCheck aria-hidden size={17}/>Acceso del equipo</p>
+      <h1>Servicio administrativo no disponible</h1>
+      <p role="alert">{notice || 'No se pudo consultar el servicio. Puedes volver a intentar sin repetir el inicio de sesión.'}</p>
+      <button className="primary" disabled={busy} onClick={() => { setMode('loading'); setNotice(''); void refresh() }}>Volver a intentar</button>
+      <button type="button" disabled={busy} onClick={() => void run('logout')}>Cerrar sesión</button>
+    </div>
+    <Link className="admin-return" href="/"><ArrowLeft aria-hidden size={17}/>Volver a la tienda</Link>
+  </section>
   if (!db) return <section className="login">{logo}
     <div className="login-form">
     <p className="admin-kicker"><ShieldCheck aria-hidden size={17}/>Acceso del equipo</p>

@@ -1,7 +1,7 @@
 import {useState,useEffect} from "react"
 
 export type Item={id:string;kind:"product"|"box";name:string;description:string;image:string;category:string;variant:string;dimensions:string;eta:string;price:number;stock:number;reserved:number;space:number;min:number;max:number;boxes:string[];active:boolean;archived:boolean;max_items?:number|null;personalization?:boolean;boxable?:boolean;category_id?:string;featured?:boolean;images?:string[];sku?:string}
-type Category={id:string;name:string;parent_id:string|null;sort_order:number}
+type Category={id:string;name:string;image:string;icon:string;parent_id:string|null;active:boolean;archived:boolean;sort_order:number}
 type Settings={brand:string;logo:string;whatsapp:string;instagram:string;facebook:string;email:string;hours:string;headline:string;yape:boolean;number:string;holder:string;qr:string;bank:boolean;bank_name:string;bank_holder:string;account:string;cci:string;minutes:number;verification:string;delivery:boolean;fee:number;open:boolean}
 type Discount={item_id:string;percent:number;amount:number;minimum:number;starts:string;ends:string;active:boolean}
 export type Catalog={items:Item[];categories?:Category[];settings:Settings;reviews:{id:string;rating:number;comment:string;published:boolean}[];discounts:Discount[]}

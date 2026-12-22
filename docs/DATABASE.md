@@ -18,3 +18,8 @@ Aplicar con la tienda cerrada y sin instancias de API antiguas atendiendo tráfi
 ## Ensayo reversible
 
 Usar una copia aislada con Auth y Storage de prueba. Verificar DDL, restricciones, índices, funciones y permisos antes y después. Probar restauración de la copia previa. Si falla antes del commit, abortar la transacción completa. Si falla después, suspender escrituras, preservar órdenes nuevas y corregir con otra migración compatible. No restaurar sobre producción sin autorización. No volver a servir el API anterior con el esquema nuevo.
+# Nota de estado de producción · 2026-12-22
+
+La base `entre-recuerdos` tenía un historial remoto distinto al historial local: `20261218024052 early_access`, `20261221152535 commerce` y `20261221153310 admin_invitation`. Se aplicaron desde las migraciones locales `catalog_cart` y `secure_operations`; Supabase registró nuevas versiones `20261222144538` y `20261222144553`. No editar ni volver a aplicar las versiones locales por nombre: conservar el ledger remoto. Verificación: `admins.role=owner` para la única cuenta admin, `commerce('dashboard')->>'role' = owner`, RLS activo en tablas privadas.
+
+Las dos migraciones locales nuevas se renombran para coincidir con sus versiones efectivamente registradas. Aún hay divergencia histórica en los archivos `commerce` y `admin_invitation` locales y falta el archivo local `early_access`. No ejecutar `supabase db push` hasta reconciliar esos tres antecedentes contra el ledger remoto; una comparación posterior debe evitar reaplicar el esquema base.

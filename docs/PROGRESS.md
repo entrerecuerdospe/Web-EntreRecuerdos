@@ -66,3 +66,19 @@ Entorno local con Node 24, Chromium de Playwright, PW y PLAYWRIGHT_BROWSERS_PATH
 - El comprador sigue siendo invitado. La aplicación no expone un perfil de cuenta editable ni permite descargar la captura enviada. Mantener el acceso restringido hasta tener autorización específica del servidor.
 - Las pruebas no acreditan cumplimiento WCAG integral, compatibilidad física con lectores de pantalla, Safari, Firefox ni dispositivos reales. Pendientes rendimiento de campo, MFA y almacenamiento real, pruebas PostgreSQL multiconexión y confirmación del flujo Yape con el propietario.
 - Antes de producción siguen vigentes las condiciones de salida de fase 02. Mantener ventas cerradas.
+# Hotfix crítico · autenticación administrativa (2026-12-22)
+
+- Causa confirmada en producción: el deploy `48ecc59` esperaba que el RPC `commerce('dashboard')` devolviera `role`. La tabla remota `admins` solo tenía `id`; el código convertía esa incompatibilidad en HTTP 503 y la UI mostraba el login.
+- Supabase registraba `early_access`, `commerce` y `admin_invitation`, pero faltaban `catalog_cart` y su dependiente `secure_operations`. Netlify servía `48ecc59`; la Edge Function `shop` estaba activa y autorizaba el RPC. No se halló evidencia de que MFA rechazara el código.
+- Preflight antes de modificar DB: una fila administrativa; estructura base compatible; sin pedidos en estados de pago incompatibles. Se aplicaron en orden `catalog_cart` y `secure_operations` mediante el flujo de migración de Supabase. Versiones remotas registradas: `20261222144538` y `20261222144553`.
+- Verificación remota: `admins` devuelve un único rol `owner`; `commerce('dashboard')` devuelve `owner`; RLS sigue habilitado en `admins`, `categories`, `items`, `orders` y `proofs`.
+- En código local, el estado de error de servicio ahora conserva el contexto de acceso y permite reintentar/cerrar sesión; la API rechaza cualquier rol fuera de la lista explícita. No se quitaron factores MFA ni se ampliaron permisos.
+- Validación local: `npm.cmd test` (17/17), lint, typecheck y `next build --webpack` pasan. El build Turbopack estándar no pudo abrir sockets loopback por el sandbox (`EACCES`). No se ejecutó el browser harness: Playwright no está instalado; la prueba PGlite tampoco pudo arrancar porque falta `@electric-sql/pglite`.
+- El acceso final con credenciales reales/AAL2 requiere que la propietaria entre en `/admin`; no compartir el código MFA. La migración de base ya está aplicada. Se requiere nuevo deploy para publicar el estado UI/API de recuperación y el mensaje de error corregido.
+
+# Taste Skill · Fase 04
+
+- Se mantiene la identidad original y se refina el primer nivel de la portada: CTA más directo, categorías dinámicas con fotos administradas y una guía de compra en composición editorial asimétrica. No se inventan artículos ni fotografías. La base remota consultada tiene cero artículos activos y cero categorías.
+- Auditoría visual mediante código y activos de marca completada; la inspección renderizada no pudo abrir Chromium/Edge en el sandbox (pipe del navegador se cerró). `next build --webpack` sí compiló el HTML; falta una inspección visual de navegador fuera del sandbox.
+- Validación local tras los cambios: `npm.cmd test` (17/17), lint, typecheck y `next build --webpack` pasan. No se ha ejecutado el browser harness porque Playwright no está instalado.
+- Esta iteración visual aún no está publicada. El deploy de producción actual es el commit `48ecc59`.

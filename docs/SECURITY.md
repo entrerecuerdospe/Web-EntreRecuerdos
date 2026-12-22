@@ -16,3 +16,10 @@ Ante una incidencia cierra ventas, revoca acceso en admins, cierra sesiones y re
 - Comprobar el movimiento real en la cuenta receptora. [Yape documenta el código de tres dígitos](https://www.yape.com.pe/preguntas-frecuentes/yape-negocios/como-puedo-verificar-que-he-recibido-un-pago-por-yape). El código ayuda al contraste y nunca autentica al comprador. La referencia privada que ingresa el verificador es distinta.
 - El token de gateway también interviene en la derivación HMAC de la clave privada por invitado e intento. Su rotación puede impedir que se reproduzca una respuesta antigua en un reintento. Las claves ya emitidas se contrastan por huella. Mantener sesión y revisar el historial ante respuestas perdidas.
 - No mezclar versiones del API. Retirar el acceso de versiones anteriores de funciones o previews a las credenciales comerciales durante el cambio. Cerrar ventas no sustituye la suspensión de operaciones administrativas.
+# Incidente de acceso administrativo · 2026-12-22
+
+- Hallazgo: Supabase production no tenía `admins.role` ni la versión de `commerce` que lo devuelve en `dashboard`; `/api` respondía 503 y la interfaz retornaba al formulario. El problema no era una omisión deliberada de MFA.
+- MFA permanece exigido en servidor: la API verifica el challenge TOTP, valida el token resultante por Auth y exige `aal2` además de la fila administrativa. Roles se leen de `public.admins`, no de metadatos editables.
+- Se aplicaron las migraciones pendientes `catalog_cart` y `secure_operations` en orden. Preflight confirmó un administrador. Tras la migración, la fila existente queda como `owner` según el SQL existente; el RPC devuelve `owner` y RLS sigue activo en tablas privadas.
+- La UI ahora separa errores 401/403 de indisponibilidad del servicio y ofrece reintento sin presentar un 503 como rechazo de MFA. Cambio local requiere publicación para estar activo.
+- No se imprimieron ni cambiaron claves, factores o códigos. No se probó un inicio de sesión real con la cuenta de la propietaria; hacer esa última prueba personalmente sin compartir el código.

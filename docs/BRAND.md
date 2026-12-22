@@ -1,5 +1,9 @@
 # Entre Recuerdos · Marca
 
+## Dirección artística · Fase 04
+
+Se conserva el isotipo de lazo/corazón, el fondo marfil y el rosa vino como fuente de identidad. La portada mantiene su acuarela como ilustración de marca, nunca como fotografía de producto. La navegación, el catálogo y el constructor usan el tono de marca con moderación y dejan el foco en palabras, productos y decisiones reales. Para categorías solo se usan fotografías administradas; una categoría sin imagen conserva el estado “Sin fotografía”.
+
 Detalles personales y regalos a medida en Perú. Hablar de la persona que recibe el regalo sin asumir género, edad ni vínculo. La compra individual y el regalo para uno mismo tienen rutas propias. Evitar urgencia artificial, testimonios de ejemplo y promesas sobre entregas.
 
 ## Activos y usos

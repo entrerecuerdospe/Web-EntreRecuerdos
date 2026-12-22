@@ -133,7 +133,7 @@ export async function POST(req:NextRequest){
  }
  }
  const result=await invoke()
- if(a==="dashboard"&&!result.role)throw new Failure(503,"Se requiere actualizar el servicio de administración.")
+ if(a==="dashboard"&&!['owner','catalog','orders','payments','support'].includes(String(result.role)))throw new Failure(503,"El servicio administrativo no devolvió un rol válido. La sesión no se ha cerrado; vuelve a intentar más tarde.")
  if(a==="catalog")result.settings=clean(result.settings as Record<string,unknown>,publicSettings)
  if((a==="track"||a==="create")&&result.details){
  const payFields=result.method==="bank"?["bank","account","cci","bank_name","bank_holder"]:["qr","number","holder"]
