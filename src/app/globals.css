@@ -20,6 +20,7 @@ button,summary,select{cursor:pointer}
 button:disabled{opacity:.56;cursor:not-allowed}
 :focus-visible{outline:3px solid var(--wine);outline-offset:3px;box-shadow:0 0 0 3px var(--white)}
 ::selection{background:var(--blush);color:var(--ink)}
+#nl-badge-frame{display:none!important}
 .store{line-height:1.6;overflow-wrap:anywhere;accent-color:var(--wine);font-variant-numeric:tabular-nums}
 .store :where(button,a,summary){text-underline-offset:.3em;transition:background-color var(--ease),color var(--ease),border-color var(--ease)}
 .store :where(a,button,summary):active{opacity:.8}
