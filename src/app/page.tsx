@@ -1,22 +1,58 @@
 "use client"
 import Link from "next/link"
-import {Gift} from "./gift"
+import Image from "next/image"
+import {ArrowRight,ChevronDown,Gift,HeartHandshake,PackageCheck,Sparkle,Star} from "lucide-react"
 import {Shell,Boxes} from "./shell"
 import {useCatalog} from "./shop"
+import {Collection,products} from "./collection"
+
+const guide=[
+ ["Elige una caja","Compara los tamaños y el espacio disponible para tus detalles."],
+ ["Dale tu toque","Combina sus favoritos y añade una dedicatoria si tu caja lo permite."],
+ ["Sigue tu regalo","Reserva, paga con Yape y consulta el avance con tu ticket."]
+]
+const faq=[
+ ["¿Puedo comprar un solo detalle?","Sí. Elige un artículo del catálogo y agrégalo al carrito. También puedes combinarlo con una o más cajas."],
+ ["¿Necesito una cuenta?","Compras como invitado. Guarda el número de pedido y tu clave privada para consultarlo desde otro dispositivo."],
+ ["¿Cuándo se confirma mi pago?","Después de que envíes tu comprobante de Yape, el equipo revisará el ingreso. Consulta el resultado en Mis pedidos."],
+ ["¿Cómo consulto los plazos de entrega?","Revisa el plazo de preparación de la caja y consulta la cobertura y la fecha de entrega con el equipo antes de reservar."]
+]
 export default function Home(){
- const state=useCatalog(),reviews=state.data?.reviews?.filter(v=>v.published)
- return <Shell data={state.data}>
- <section className="hero wrap"><div>
- <h1>{state.data?.settings?.headline||"Una caja para decir «te conozco»."}</h1>
- <p>Elige sus detalles favoritos y arma un regalo que solo tú podrías imaginar.</p>
- <Link className="cta" href="/crear">Crea tu caja</Link></div><Gift/></section>
- <section className="catalog" id="cajas"><div className="wrap"><h2>Nuestras cajas</h2><Boxes state={state}/></div></section>
- <div className="wrap guide"><section id="como"><h2>Cómo funciona</h2>
- <ol><li>Elige el tamaño de tu caja.</li><li>Combina los detalles y revisa el total.</li><li>Reserva tu pedido y envía el comprobante.</li></ol></section>
- <section><h2>Preguntas frecuentes</h2>
- <details><summary>¿Necesito una cuenta?</summary>Compra como invitado. Guarda tu ticket y la clave privada para consultar el estado.</details>
- <details><summary>¿Cuándo se confirma mi pago?</summary>El equipo revisa el ingreso después de recibir tu comprobante. Puedes seguir el proceso en «Mi pedido».</details>
- <details><summary>¿Cuánto tarda la preparación?</summary>Consulta el plazo de la caja que elegiste o escríbenos por el chat antes de reservar.</details></section></div>
- {!!reviews?.length&&<section className="catalog"><div className="wrap"><h2>Opiniones</h2>{reviews.map(r=><blockquote key={r.id}><span aria-label={r.rating+" de 5"}>{"★".repeat(r.rating)}</span> {r.comment}</blockquote>)}</div></section>}
- </Shell>
+ const state=useCatalog(),data=state.data
+ const categories=data?.categories?.filter(c=>!c.parent_id)??[]
+ const featured=data?products(data).filter(i=>i.featured).slice(0,4):[]
+ const reviews=data?.reviews?.filter(v=>v.published)
+ return <Shell data={data}>
+ <section className="hero wrap">
+ <div className="hero-copy">
+ <p className="eyebrow"><Sparkle size={15} fill="currentColor" aria-hidden/>Boutique de regalos</p>
+ <h1>{data?.settings.headline||<>Pequeños detalles,<br/><em>grandes recuerdos.</em></>}</h1>
+ <p className="lead">Elige un detalle para ti o arma una caja con todo lo que le encanta a esa persona especial.</p>
+ <div className="hero-actions">
+ <Link className="cta" href="/crear?modo=caja"><Gift size={20} aria-hidden/>Arma tu caja</Link>
+ <Link className="back" href="/catalogo">Ver catálogo <ArrowRight size={18} aria-hidden/></Link>
+ </div></div>
+ <Image className="hero-art" unoptimized preload src="/brand/regalo-acuarela.webp" width={1536} height={1024} alt="Acuarela de una caja con lazo borgoña, flores y un sobre sellado con un corazón"/>
+ </section>
+ <div className="service-band"><ul className="wrap">
+ <li><Gift/><span><strong>Cajas a tu medida</strong>Elige cada detalle</span></li>
+ <li><HeartHandshake/><span><strong>Atención personal</strong>Conversa con nuestro equipo</span></li>
+ <li><PackageCheck/><span><strong>Seguimiento del pedido</strong>Consulta el avance con tu ticket</span></li>
+ </ul></div>
+ {state.failed&&<p className="wrap load-failure" role="alert">No pudimos consultar la disponibilidad. <button className="back" onClick={state.reload}>Reintentar</button></p>}
+ {categories.length>0&&<section className="wrap families"><h2>Explora por categoría</h2>
+ <div>{categories.map(c=><Link key={c.id} href={"/catalogo?categoria="+encodeURIComponent(c.id)}>{c.name}<ArrowRight size={19}/></Link>)}</div></section>}
+ {data&&featured.length>0&&<section className="wrap picks"><div className="section-top"><h2>Detalles destacados</h2><Link className="back" href="/catalogo">Ver todos <ArrowRight size={17}/></Link></div><Collection items={featured} data={data}/></section>}
+ {data&&<Boxes data={data}/>}
+ <section id="como" className="guide wrap"><p className="eyebrow"><Sparkle size={13} aria-hidden/>Cómo funciona<Sparkle size={13} aria-hidden/></p>
+ <h2>Un regalo en tres pasos</h2>
+ <ol>{guide.map(([title,text],index)=><li key={title}>
+ <Image unoptimized src={"/brand/paso-"+(index+1)+".webp"} alt="" width={180} height={180}/>
+ <div><h3><span>0{index+1}</span>{title}</h3><p>{text}</p></div></li>)}</ol>
+ <Link className="back" href="/crear?modo=caja">Empezar mi caja <ArrowRight size={18}/></Link></section>
+ {!!reviews?.length&&<section className="wrap opinions"><h2>Opiniones</h2>{reviews.map(r=><blockquote key={r.id}><span aria-label={r.rating+" de 5 estrellas"}>{Array.from({length:r.rating},(_,i)=><Star key={i} size={16} aria-hidden/>)}</span>{r.comment}</blockquote>)}</section>}
+ <section className="faq" id="preguntas"><div className="wrap">
+ <div><h2>Preguntas frecuentes</h2><a href="#contacto" className="back">Hablar con el equipo <ArrowRight size={17}/></a></div>
+ <div>{faq.map(([q,a])=><details key={q}><summary>{q}<ChevronDown aria-hidden size={18}/></summary><p>{a}</p></details>)}</div>
+ </div></section></Shell>
 }

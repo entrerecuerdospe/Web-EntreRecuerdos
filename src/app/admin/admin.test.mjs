@@ -19,14 +19,14 @@ const { Orders } = load("./orders.tsx")
 const { Catalog, Settings } = load("./catalog.tsx")
 const { Support, Audit, Reviews } = load("./service.tsx")
 
-function view(component, tab, payment = "review") {
+function view(component, tab, payment = "review", role = "owner") {
   const order = {
     created_at: new Date().toISOString(), archived: false, code: "ER-TEST",
     total: 1500, discount: 0, fee: 0, status: "received", payment,
     method: "yape", lines: [], name: "<script>"
   }
   const db = {
-    orders: [order], settings: {}, messages: [], reviews: [], audit: [],
+    role, categories: [], orders: [order], settings: {}, messages: [], reviews: [], audit: [],
     proofs: [
       { code: order.code, id: "x", reference: "007", created_at: order.created_at, hash: "abc" },
       { code: "other", id: "y", hash: "abc" }
@@ -56,4 +56,13 @@ test("Inventario descuenta las reservas", () => {
 })
 test("Secciones iniciales vacías", () => {
   for (const C of [Audit, Reviews, Support, Settings]) assert.ok(view(C).length)
+})
+test("Los perfiles operativos ven únicamente sus acciones", () => {
+  const shipping = view(Orders, "Pedidos", "review", "orders")
+  assert.doesNotMatch(shipping, /Confirmar abono|Consultar comprobante/)
+  assert.match(shipping, /Guardar pedido/)
+  const payments = view(Orders, "Pagos", "review", "payments")
+  assert.match(payments, /Pedir corrección/)
+  assert.doesNotMatch(payments, /Guardar pedido/)
+  assert.match(view(Catalog, "Productos", "review", "catalog"), /Crear categoría/)
 })

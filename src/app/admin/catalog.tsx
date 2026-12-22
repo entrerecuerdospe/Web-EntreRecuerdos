@@ -1,4 +1,5 @@
 import { useState, type FormEvent } from 'react'
+import { Pencil, Plus } from 'lucide-react'
 import { Dashboard, Item, Discount, Run, money, request, showError } from './model'
 
 type Props = { db: Dashboard; run: Run }
@@ -41,7 +42,7 @@ export function Settings({ db, run }: Props) {
   const val = (k: string) => String(s[k] ?? '')
   return <form onSubmit={e => {
     const data = fields(e)
-    if (confirm('¿Publicar la configuración de la tienda? Comprueba los datos de cobro.')) void run('save', { table: 'settings', data: { ...s, ...data } })
+    if (confirm('¿Publicar la configuración de la tienda? Comprueba los datos de cobro.')) void run('save', { table: 'settings', data: { ...s, ...data, bank: false } })
   }}>
     <h2>Tienda y atención</h2>
     <div className="gridform">
@@ -67,37 +68,79 @@ export function Settings({ db, run }: Props) {
       {imageField('qr', 'QR oficial', val('qr'))}
       {check('yape', 'Habilitar Yape', !!s.yape)}
     </div>
-    <h2>Transferencia</h2><div className="gridform">
-      {input('bank_name', 'Banco', val('bank_name'))}
-      {input('bank_holder', 'Titular', val('bank_holder'))}
-      {input('account', 'Número de cuenta', val('account'))}
-      {input('cci', 'CCI', val('cci'))}
-      {check('bank', 'Habilitar transferencias', !!s.bank)}
-    </div>
     {check('open', 'Aceptar pedidos', !!s.open)}
     <button className="primary">Guardar configuración</button></form>
+}
+function categoryName(db: Dashboard, id: string) {
+  const category = db.categories.find(c => c.id === id)
+  return [db.categories.find(c => c.id === category?.parent_id)?.name, category?.name].filter(Boolean).join(' / ')
+}
+function Categories({ db, run }: Props) {
+  const [edit, setEdit] = useState('')
+  const category = db.categories.find(c => c.id === edit)
+  return <details>
+    <summary>Categorías y subcategorías</summary>
+    {edit ? <form key={edit} onSubmit={e => {
+      const data = fields(e)
+      if (data.archived && !category?.archived && !confirm('¿Archivar la categoría y ocultar sus artículos?')) return
+      void run('save', { table: 'categories', data: { id: category?.id, ...data, parent_id: data.parent_id || null } }, () => setEdit(''))
+    }}>
+      <div className="gridform">
+        {input('name', 'Nombre de la categoría', category?.name, true)}
+        <label>Categoría superior<select name="parent_id" defaultValue={category?.parent_id || ''}>
+          <option value="">Ninguna</option>
+          {db.categories.filter(c => !c.parent_id && c.id !== edit).map(c => <option key={c.id} value={c.id}>{c.name}</option>)}
+        </select></label>
+        {num('sort_order', 'Orden', category?.sort_order ?? 0)}
+        {imageField('image', 'Foto de categoría', category?.image || '')}
+        {input('icon', 'Nombre de icono Lucide', category?.icon)}
+        {check('active', 'Visible', category?.active)}
+        {check('archived', 'Archivar', category?.archived)}
+      </div>
+      <button className="primary">Guardar categoría</button>
+      <button type="button" onClick={() => setEdit('')}>Cancelar</button>
+    </form> : <>
+      <button onClick={() => setEdit('new')}>Crear categoría</button>
+      {db.categories.map(c => <div key={c.id} className="entry">
+        {categoryName(db, c.id)} · {c.archived ? 'Archivada' : c.active ? 'Activa' : 'Inactiva'}
+        <button onClick={() => setEdit(c.id)}>Editar categoría</button>
+      </div>)}
+    </>}
+  </details>
 }
 function Product({ db, run, kind, item: i, done }: Props & { kind: string; item?: Item; done: () => void }) {
   const [initial] = useState(i)
   return <form onSubmit={e => {
     const data = fields(e)
-    void run('save', { table: 'items', data: { ...initial, kind, ...data } }, done)
+    if (data.archived && !initial?.archived && !confirm('¿Archivar este artículo?')) return
+    void run('save', { table: 'items', data: {
+      ...initial, kind, ...data, images: String(data.images).split(/\s+/).filter(Boolean),
+      max_items: data.max_items || null, category_id: data.category_id || null, category: '',
+    } }, done)
   }}>
     <div className="gridform">
       {input('name', 'Nombre', i?.name, true)}
+      {input('sku', 'SKU único', i?.sku ?? '')}
+      {input('variant', 'Variante con stock propio', i?.variant)}
+      <label>Categoría<select name="category_id" defaultValue={i?.category_id || ''}>
+        <option value="">Sin categoría</option>
+        {db.categories.map(c => <option key={c.id} value={c.id}>{categoryName(db, c.id)}</option>)}
+      </select></label>
       {num('price', 'Precio', i?.price, 0, true)}
       {num('stock', 'Stock físico', i?.stock, i?.reserved || 0)}
       {input('description', 'Descripción breve', i?.description)}
       {imageField('image', 'Foto', i?.image || '')}
+      <label>Galería · Hasta 12 enlaces HTTPS, uno por línea<textarea name="images" defaultValue={i?.images.join('\n')} /></label>
+      {check('featured', 'Destacado', i?.featured)}
       {kind === 'box' ? <>
+        <label>Máximo de artículos · Opcional<input type="number" min="1" name="max_items" defaultValue={i?.max_items ?? ''} /></label>
+        {check('personalization', 'Permitir dedicatoria', i?.personalization)}
         {num('min', 'Capacidad mínima', i?.min)}
         {num('max', 'Capacidad máxima', i?.max, 1)}
         {input('dimensions', 'Dimensiones', i?.dimensions)}
         {input('eta', 'Plazo de elaboración', i?.eta)}
       </> : <>
-        <label>Categoría<input name="category" list="categorias" defaultValue={i?.category || ''} /></label>
-        <datalist id="categorias">{Array.from(new Set(db.items.map(x => x.category).filter(Boolean))).map(c => <option key={c}>{c}</option>)}</datalist>
-        {input('variant', 'Variante', i?.variant)}
+        {check('boxable', 'Admitir en cajas', i?.boxable ?? true)}
         {num('space', 'Espacio por unidad', i?.space, 1)}
         <label>Cajas compatibles · Sin selección admite todas<select multiple name="boxes" defaultValue={i?.boxes || []}>{db.items.filter(x => x.kind === 'box').map(x => <option value={x.id} key={x.id}>{x.name}</option>)}</select></label>
       </>}
@@ -105,7 +148,7 @@ function Product({ db, run, kind, item: i, done }: Props & { kind: string; item?
       {check('archived', 'Archivar', i?.archived)}
     </div>
     <div className="row"><button className="primary">Guardar</button>
-      {i && <button type="button" onClick={() => { if (confirm('¿Eliminar este artículo definitivamente?')) void run('remove', { id: i.id }, done) }}>Eliminar</button>}</div>
+    </div>
   </form>
 }
 function localDay(iso?: string) { return iso ? new Date(iso).toLocaleDateString('sv-SE', { timeZone: 'America/Lima' }) : '' }
@@ -128,17 +171,36 @@ function Promo({ db, run, p, done }: Props & { p?: Discount; done: () => void })
 export function Catalog({ db, run, tab }: Props & { tab: string }) {
   const [edit, setEdit] = useState('')
   const [search, setSearch] = useState('')
+  const [visibility,filter] = useState('')
   const promo = tab === 'Descuentos', inv = tab === 'Inventario'
   const kind = tab === 'Cajas' ? 'box' : 'product'
-  const items = db.items.filter(i => (inv || i.kind === kind) && [i.name, i.variant, i.category].join(' ').toLowerCase().includes(search.toLowerCase()))
+  const items = db.items.filter(i => (inv || i.kind === kind) &&
+    (!visibility || (visibility==='available' && i.active && !i.archived && i.stock>i.reserved) ||
+      (visibility==='soldOut' && !i.archived && i.stock===i.reserved) ||
+      (visibility==='hidden' && !i.active && !i.archived) || (visibility==='archive' && i.archived)) &&
+    [i.name, i.variant, i.category, i.sku].join(' ').toLowerCase().includes(search.toLowerCase()))
   const done = () => setEdit('')
   const selected = db.items.find(x => x.id === edit)
   if (edit) return <><button onClick={done}>Volver sin guardar</button>{promo ? <Promo {...{ db, run, done }} p={db.discounts.find(x => x.id === edit)} /> : <Product {...{ db, run, done }} kind={selected?.kind || kind} item={selected} />}</>
   return <>
-    <div className="row">{!promo && <label>Buscar<input value={search} onChange={e => setSearch(e.target.value)} /></label>}
-      {!inv && <button className="primary" onClick={() => setEdit('new')}>Crear {promo ? 'promoción' : kind === 'box' ? 'caja' : 'producto'}</button>}</div>
-    {promo ? db.discounts.map(d => <div className="entry" key={d.id}><strong>{db.items.find(x => x.id === d.item_id)?.name}</strong> · {d.percent ? d.percent + '%' : money(d.amount)} · {d.active ? 'Activa' : 'Inactiva'} <button onClick={() => setEdit(d.id)}>Editar</button></div>) : items.map(i => <div key={i.id} className="entry">
-      <div className="row"><strong>{i.name} {i.variant}</strong> {money(i.price)} · {i.archived ? 'Archivado' : i.active ? 'Activo' : 'Inactivo'} <button onClick={() => setEdit(i.id)}>Editar</button></div>
-      <p>Físico {i.stock} · Reservado {i.reserved} · Disponible {i.stock - i.reserved} · Vendido {i.sold}</p></div>)}
-    {!(promo ? db.discounts : items).length && <p>No hay registros para mostrar.</p>}</>
+    {tab === 'Productos' && <Categories {...{ db, run }} />}
+    <div className="row catalog-tools">{!promo && <>
+      <label>Buscar<input type="search" placeholder="Nombre, categoría o SKU" value={search} onChange={e => setSearch(e.target.value)} /></label>
+      <label>Disponibilidad<select value={visibility} onChange={e=>filter(e.target.value)}>
+        <option value="">Todos</option><option value="available">Activos con stock</option>
+        <option value="soldOut">Sin stock libre</option><option value="hidden">Inactivos</option><option value="archive">Archivados</option>
+      </select></label></>}
+      {!inv && <button className="primary" onClick={() => setEdit('new')}><Plus size={18} aria-hidden/>Crear {promo ? 'promoción' : kind === 'box' ? 'caja' : 'producto'}</button>}</div>
+    {promo ? db.discounts.map(d => <div className="entry" key={d.id}><strong>{db.items.find(x => x.id === d.item_id)?.name}</strong> · {d.percent ? d.percent + '%' : money(d.amount)} · {d.active ? 'Activa' : 'Inactiva'} <button onClick={() => setEdit(d.id)}>Editar</button></div>) : !!items.length && <table className="stock-table">
+      <caption className="sr-only">{tab}, existencias y precio por variante</caption>
+      <thead><tr><th>Artículo</th><th>Precio</th><th>Visibilidad</th><th>Inventario</th><th>Acción</th></tr></thead>
+      <tbody>{items.map(i=><tr key={i.id}>
+        <th scope="row">{i.name} {i.variant}<small>{[i.category,i.sku].filter(Boolean).join(' · ')}</small></th>
+        <td>{money(i.price)}</td>
+        <td><span className="admin-badge">{i.archived?'Archivado':i.active?'Activo':'Inactivo'}</span></td>
+        <td><strong>Disponible {i.stock-i.reserved}</strong><small>Físico {i.stock} · Reservado {i.reserved} · Vendido {i.sold}</small></td>
+        <td><button aria-label={'Editar '+i.name+' '+i.variant} onClick={()=>setEdit(i.id)}><Pencil size={16} aria-hidden/>Editar</button></td>
+      </tr>)}</tbody>
+    </table>}
+    {!(promo ? db.discounts : items).length && <p className="admin-empty">No hay registros para mostrar.</p>}</>
 }

@@ -1,0 +1,74 @@
+/* Private order surfaces inherit the storefront type, color and interaction tokens. */
+.store .sheet.order-area, .store .order-back {
+  width:min(70rem,90%); margin-inline:auto; overflow-wrap:anywhere;
+}
+.store .order-area {padding-block:1rem; font-variant-numeric:tabular-nums}
+.store .order-area h1 {margin:.65rem 0 1.5rem; line-height:1.07; font-size:clamp(2.45rem,5vw,4.2rem); text-wrap:balance}
+.store .order-area h2 {margin:0; font-size:clamp(1.8rem,3.4vw,2.35rem); line-height:1.14}
+.store .order-area h3 {margin:0; font-size:1.35rem; line-height:1.3}
+.store .order-area svg,.store .order-back svg {display:inline-block; vertical-align:middle; flex:none}
+.store .order-area .eyebrow,.store .order-area .back,.store .order-area .cta,.store .order-back button,.store .order-area .copy-order {
+  display:inline-flex; align-items:center; justify-content:center; gap:.55rem; flex-wrap:wrap;
+}
+.store .order-area :is(button,summary,a) {min-height:44px; max-width:100%; white-space:normal}
+.store .order-area small,.store .order-area time {display:block; line-height:1.5; font-size:.9rem; color:var(--muted)}
+.store .order-area p {margin:.7rem 0; line-height:1.55}
+.store .order-area :is(form,.order-grid,.order-grid>div,.session-summary,.order-destination>div) {min-width:0}
+.store .order-area .order-grid {display:grid; align-items:start; gap:2rem; margin-top:1.5rem}
+.store .order-area .order-grid form {display:grid; gap:1rem; margin:0}
+.store .order-area .order-grid form p {margin:0}
+.store .order-area .order-grid form label {display:grid; gap:.45rem; font-size:.98rem; min-width:0}
+.store .order-area .order-grid :is(input,textarea) {width:100%; min-width:0; max-width:100%; font-size:1rem; min-height:48px}
+.store .order-area .order-grid label+small {margin-top:-.6rem}
+.store .order-area .order-grid .order-payment input[name=reference][inputmode=numeric] {max-width:10rem;letter-spacing:.25em}
+.store .order-area .order-grid input[type=file] {padding:.45rem; overflow:hidden; text-overflow:ellipsis}
+.store .order-area input::file-selector-button {padding:.7rem; background:var(--blush); color:var(--ink); border:0; margin-right:.75rem; cursor:pointer}
+.store .order-area .order-search {padding-block:1.3rem; border-block-start:1px solid var(--line)}
+.store .order-area .session-summary {background:var(--paper); border-top:3px solid var(--wine); padding:clamp(1.15rem,3vw,2.35rem)}
+.store .order-area .session-summary>svg {color:var(--wine); margin-bottom:1rem}
+.store .order-area .session-end {padding-top:1.2rem; margin-top:1.2rem; border-top:1px solid var(--line)}
+.store .order-area .session-end small svg {margin-right:.4rem}
+.store .order-area .session-summary details {border-top:1px solid var(--line);margin:1rem 0 0}
+.store .order-area .session-summary summary {padding:.85rem 0; font-weight:600; cursor:pointer}
+.store .order-area .session-summary code {font-size:.95rem; user-select:all; display:block}
+.store .order-area .session-summary .row {display:flex; justify-content:space-between; flex-wrap:wrap; gap:.4rem; padding-block:.5rem}
+.store .order-area .session-summary .row>span:first-child:not(:only-child) {flex:1; min-width:6rem}
+.store .order-area .session-summary .row>span:only-child {margin-inline-start:auto}
+.store .order-area .session-summary .row>:last-child {white-space:nowrap}
+.store .order-area .session-summary .past-order {
+  display:flex; align-items:center; justify-content:space-between; gap:.65rem; text-align:left; color:var(--ink);
+  padding:1rem 0; width:100%; border-block-start:1px solid var(--line); font-size:.95rem; text-decoration:none;
+}
+.store .order-area .past-order:hover strong {color:var(--wine); text-decoration:underline}
+.store .order-area .past-order time {margin-block:.25rem}
+.store .order-area .order-alert {padding:.9rem 1rem; border-left:3px solid var(--wine); color:var(--ink); background:var(--blush)}
+.store .order-area .order-overview,.store .order-area .order-value {display:flex; flex-wrap:wrap; align-items:center; gap:.5rem 1rem}
+.store .order-area .order-overview strong {font-size:1.55rem; line-height:1.25}
+.store .order-area [data-state] {display:flex; align-items:center; gap:.4rem; background:var(--blush); color:var(--ink); padding:.45rem .8rem; font-weight:600; font-size:.95rem}
+.store .order-area .order-block {padding-block:1.7rem; border-top:1px solid var(--line)}
+.store .order-area .order-destination {margin-block:1rem 1.5rem; display:flex; gap:1.4rem; align-items:center; flex-wrap:wrap}
+.store .order-area .order-destination img {width:min(13rem,100%); height:auto; background:white}
+.store .order-area .order-destination>div {flex:1 1 14rem}
+.store .order-area .order-destination strong {font-size:1.35rem}
+.store .order-area .order-payment form {padding-top:1.35rem}
+.store .order-area .order-progress {margin-block:1rem}
+.store .order-area .order-progress div {display:flex; justify-content:space-between; align-items:baseline; gap:.5rem 1rem; flex-wrap:wrap; padding:.5rem 0}
+.store .order-area .order-progress dd {font-weight:600}
+.store .order-area .order-timeline {list-style:none; padding:0; margin-top:1.5rem}
+.store .order-area .order-timeline li {position:relative; padding:0 0 1.5rem 2rem}
+.store .order-area .order-timeline li:not(:last-child)::before {content:"";position:absolute; top:.65rem; bottom:-.65rem; left:.4rem; border-left:1px solid var(--rose)}
+.store .order-area .order-timeline li::after {content:""; position:absolute; width:.86rem; height:.86rem; border-radius:50%; left:0; top:.25rem; background:var(--ivory); border:2px solid var(--wine)}
+.store .order-area .order-timeline li[aria-current]::after {background:var(--wine)}
+.store .order-area .order-timeline li[aria-current] strong {color:var(--wine)}
+.store .order-back {margin-bottom:3rem}
+@media (min-width:55rem) {
+  .store .order-area .order-grid {grid-template-columns:minmax(0,1.25fr) minmax(20rem,1fr); gap:clamp(2rem,5vw,5rem)}
+  .store .order-area .order-grid .cta {justify-self:start}
+}
+@media print {
+  .store .order-area .order-grid {display:block}
+  .store .order-area .session-summary {padding:0; border:none}
+  .store .order-area :is(.private,.order-payment,form,button,a),.store .order-back {display:none!important}
+  .store .order-area h1,.store .order-area h2 {font-size:18pt}
+  .store .order-area .order-timeline li {break-inside:avoid}
+}

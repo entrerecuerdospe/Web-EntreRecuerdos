@@ -21,3 +21,7 @@ Upgrade reminders emitted by this project's installed Next.js CLI during `next d
 - Usa únicamente el proyecto dedicado. Nunca pongas datos de prueba en el esquema comercial.
 - Cambios de SQL en migraciones nuevas. No publiques credenciales, datos de clientes ni imágenes de comprobantes.
 - Lee docs/SECURITY.md y docs/ADMINISTRATION.md antes de cambiar permisos o estados.
+## Transformación 360°
+- Lee docs/AUDIT-2026-12-22.md y docs/REQUIREMENTS.md. La fase 1 es de diagnóstico. Espera aprobación del propietario para transformar y autorización separada para producción.
+- Preserva cambios locales, marca y datos históricos. No inventes catálogo, precios ni políticas. Nuevas compras previstas solo en PEN con Yape y conciliación manual. Mantén privados los comprobantes.
+- Antes de integrar, compara main remoto y migraciones reales. Verifica permisos y concurrencia en aislamiento. Documenta pruebas ejecutadas y límites.

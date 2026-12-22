@@ -11,11 +11,11 @@ async function rest(path,body,method="POST"){
  return {ok:res.ok,data:await res.json()}
 }
 const id=crypto.randomUUID()
-assert((await rest("settings?id=eq.true",{config:{open:true,minutes:5,fee:0,yape:true}},"PATCH")).ok)
+assert((await rest("settings?id=eq.true",{config:{open:true,minutes:5,fee:0,yape:true,number:'000000000',holder:'Fixture',qr:'/brand/fixture.webp'}},"PATCH")).ok)
 assert((await rest("items",{id,name:"Fixture",kind:"box",price:100,stock:1,active:true})).ok)
 const results=await Promise.all(Array.from({length:6},()=>rest("rpc/commerce",{
  a:"create",u:null,g:crypto.randomUUID(),
- p:{box:id,name:"Fixture",phone:"000000000",total:100,method:"yape",products:[],secret:crypto.randomUUID()},
+ p:{idempotency:crypto.randomUUID(),cart:[{box:id,products:[]}],name:"Fixture",phone:"000000000",total:100,method:"yape",secret:crypto.randomUUID()},
 })))
 assert.equal(results.filter(x=>x.ok).length,1)
 assert.equal(results.filter(x=>x.data.message==="stock").length,5)

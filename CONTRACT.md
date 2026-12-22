@@ -1,21 +1,17 @@
-POST /api JSON {action,...fields}, returns raw JSON or non-2xx {error:string}. Ids UUID strings, amounts INTEGER CENTIMOS. Cookies automatic guest, ticket scoped to same browser + token.
-catalog -> {items:Item[],settings:Settings,reviews:Review[],discounts:Discount[]}
-Item{id,kind:'box'|'product',name,description,image,category,variant,dimensions,eta,price:number,stock:number,reserved:number,sold:number,space:number,min:number,max:number,boxes:string[] (empty=all),active:boolean,archived:boolean}. available=stock-reserved. Discount{id,item_id,percent:number(0-100 integer),amount:number(fixed centimos),minimum:number(qty),starts,ends(ISO dates nullable),active:boolean}. best unit discount wins rounded nearest. Settings{brand,logo,whatsapp,instagram,facebook,email,hours,headline,yape:boolean,number,holder,qr,bank:boolean,bank_name,bank_holder,account,cci,minutes:number,verification,delivery:boolean,fee:number,open:boolean}. Review{id,rating,comment,published}.
-create {box:string,products:[{id,qty:number}],name,phone,address,notes,method:'yape'|'bank',total:number} -> Order + {token}
-track {code,token?} -> Order {id,code,created_at,expires_at,name,phone,address,notes,method,total,fee,discount,lines:[{id,name,qty,price,discount(unit),kind}],payment:'pending'|'review'|'confirmed'|'rejected',status:'received'|'waiting'|'preparing'|'ready'|'completed'|'cancelled',reason,eta,archived:boolean,internal(admin only),details:Settings}
-proof multipart FormData action=proof,code,token?,file,reference -> {ok:true}. review {code,token?,rating,comment}
-messages {} -> Message[] {id,guest,body,staff:boolean,created_at,code,closed:boolean,seen:boolean}; send {body,code?}
-Admin login {email,password}; logout; recover {email}; reset {access_token,password} from /admin#access_token
-dashboard -> catalog shape plus orders:Order[], proofs:[{id,code,reference,hash,path,created_at}], audit:[{actor,action,data,created_at}],messages:Message[]
-save {table:'items'|'discounts'|'settings'|'reviews',data:object} full row omit id for insert. remove {id} item. signed {path}->{url}. upload multipart action=upload,file -> {url}. update {code,status?,payment?,reason?,internal?,archived?,address?,phone?}. reply {guest,body}. close {guest,closed:boolean}. seen {guest?} admin sends guest, customer omit.
-## Operación
+# Contrato interno de POST /api · fase 02
 
-La ruta valida el origen, limita el cuerpo y llama a Supabase en el servidor. La función commerce acepta exclusivamente la identidad que envía el servidor. Mantener el servicio y la pasarela restringidos. La cookie er_guest dura 90 días. Las claves de seguimiento se entregan al crear cada pedido y la base guarda únicamente su resumen. El panel usa er_admin hasta que vence el token emitido por Supabase. El acceso requiere una fila en admins vinculada a auth.users y una sesión válida.
+JSON con action o multipart para archivos. Respuestas privadas sin caché. Los errores devuelven error y un código HTTP fuera de 2xx. Importes en céntimos PEN. Identificadores UUID salvo código visible de pedido. Consultar src/app/shop.ts y src/app/admin/model.ts para los tipos de respuesta.
 
-La reserva vence durante la siguiente operación de tienda, seguimiento o gestión una vez superado el plazo. El estado review conserva la reserva durante la comprobación humana. El rechazo concede un plazo nuevo. Confirmar convierte la reserva en venta. Para conservar la trazabilidad, las reservas originales quedan relacionadas con el ticket. Cancelar solo se admite antes de confirmar el ingreso. Una devolución posterior requiere gestión fuera de la aplicación.
+## Comprador
 
-El historial de precios y los datos de pago usados se guardan en orders.lines y orders.details. Cada combinación de producto y variante tiene stock propio en items. La categoría es texto. Las conversaciones se agrupan por guest. Auditoría e historial de estados usan audit. La lectura de la tienda y del panel usa encuestas periódicas. El panel carga la colección completa, por lo que conviene paginar en servidor antes de acumular grandes volúmenes.
+- catalog inicia la cookie de invitado y entrega items, categories, settings públicos, descuentos y opiniones visibles. No incluye QR ni cuenta bancaria.
+- create recibe name, phone, address si corresponde, notes, cart, idempotency UUID, method yape y total para contrastar con PostgreSQL. Cada entrada es {id,qty} o {box,products:[{id,qty}],message?}. El carrito admite 100 posiciones contando cajas y contenido. Reutilizar la misma clave y datos al reintentar. Devuelve la orden y el token privado.
+- track recibe code y opcionalmente token cuando se usa otro navegador. Devuelve los estados y eventos del pedido autorizado. history solo devuelve resúmenes de la sesión. forget elimina la cookie de compra de este navegador. No revoca las claves de ticket.
+- proof recibe code, token opcional, file y reference por multipart. review admite code, token opcional, rating y comment tras una entrega pagada. messages, send y seen gestionan la conversación del navegador.
 
-## Pruebas aisladas
+## Personal autorizado
 
-Ejecutar node --experimental-transform-types --test tests/gateway.test.mjs. Ejecutar supabase/tests/checkout.sql en una instalación de prueba tras aplicar migraciones. La transacción revierte las filas, pero las secuencias avanzan. Para concurrencia, usar una instancia local desechable en 127.0.0.1 puerto 54321 con TEST_DISPOSABLE=yes y TEST_SERVICE_KEY en el entorno y ejecutar node supabase/tests/concurrency.mjs. Descartar esa instancia tras la prueba.
+- login con email y password inicia la comprobación del segundo factor. mfa recibe factor y totp de la aplicación autenticadora. recover recibe email. reset requiere access_token, password y totp si ya existe un factor. logout cierra la sesión.
+- dashboard devuelve datos según el rol. save admite table y data para categories, items, discounts, settings o reviews. remove archiva por id. upload recibe file público. signed recibe el id del comprobante privado y devuelve una URL temporal. Nunca enviar una ruta de Storage.
+- update requiere code. Para resolver review enviar payment y proof_id vigente, más movement en una confirmación o reason en corrección o rechazo. Solo se acepta un cambio de estado por llamada entre payment, status, preparation y delivery_state. El gestor de pedidos también puede cambiar phone, address, internal o archived. reply, close y seen de soporte usan guest de la conversación.
+- role recibe data con id de cuenta confirmada y role. Un valor null revoca acceso. role y save de settings necesitan también totp nuevo en el nivel superior. El servidor obtiene la identidad de Supabase Auth.
