@@ -24,3 +24,6 @@ Las transiciones de ruta y resumen no deben tapar navegación, formularios o men
 ### Refinamiento para fase 06
 
 Revisar el ritmo y el recorte de las máscaras en Safari y Firefox, comprobar el emparejamiento de imágenes compartidas entre rutas con datos comerciales reales y calibrar el FLIP en móviles de gama media. Mantener las transiciones fuera de la aprobación de pago, autenticación y mensajes de estado operativo. Evitar añadir otro motor de animación.
+### Recuperacion de contenido visible
+
+Los reveals ya no ocultan contenido esperando a IntersectionObserver. El hero, las categorias y los productos permanecen visibles aun si JavaScript, hidratacion u observadores fallan; la clase observada solo activa una animacion de entrada breve cuando el usuario no reduce el movimiento.
