@@ -1,6 +1,6 @@
 "use client"
 import Link from "next/link"
-import {Suspense,useState} from "react"
+import {Suspense,useState,useTransition,ViewTransition} from "react"
 import {useSearchParams} from "next/navigation"
 import {ChevronLeft,Minus,Plus,ShoppingBag} from "lucide-react"
 import {type Catalog,type Item,available,nameOf,useCatalog,line,money,fits,boxes} from "../shop"
@@ -10,6 +10,7 @@ import {addProduct} from "../cart"
 
 function Detail({item:i,data}:{item:Item;data:Catalog}){
  const [qty,set]=useState(1),[active,pick]=useState(0),[error,warn]=useState(""),[added,notice]=useState(false)
+ const [,startPriceTransition]=useTransition()
  const photos=[...new Set([i.image,...(i.images||[])].filter(Boolean))]
  const related=products(data).filter(v=>v.id!==i.id&&v.category_id&&v.category_id===i.category_id)
  const compatible=boxes(data).filter(b=>fits(i,b.id))
@@ -17,18 +18,18 @@ function Detail({item:i,data}:{item:Item;data:Catalog}){
  const max=Math.min(available(i),9999)
  return <>
  <div className="product-detail"><div>
- <div className="still"><Photo src={photos[active]} alt={nameOf(i)+" · vista "+(active+1)}/></div>
+ <div className="still"><ViewTransition name={"product-image-"+i.id} default="none" share="product-morph"><Photo src={photos[active]} alt={nameOf(i)+" · vista "+(active+1)}/></ViewTransition></div>
  {photos.length>1&&<div className="thumbs">{photos.map((src,n)=><button key={src} aria-pressed={n===active} aria-label={"Ver foto "+(n+1)} onClick={()=>pick(n)}><Photo src={src} alt=""/></button>)}</div>}
  </div><div>
  <p className="eyebrow">{i.category}</p><h1>{nameOf(i)}</h1>
- <Price item={i} data={data} qty={qty}/><p>{i.description}</p>
+ <ViewTransition update="er-summary-update" default="none"><Price item={i} data={data} qty={qty}/></ViewTransition><p>{i.description}</p>
  {i.dimensions&&<p>Dimensiones · {i.dimensions}</p>}
  <p>{max<=0?"Agotado":data.settings.open?"Disponible":"Pedidos en pausa"}</p>
  {max>0&&data.settings.open&&<>
  <div className="buy-row"><div className="counter">
- <button disabled={qty<=1} aria-label="Quitar una unidad" onClick={()=>{set(qty-1);notice(false);warn("")}}><Minus size={16}/></button>
+ <button disabled={qty<=1} aria-label="Quitar una unidad" onClick={()=>{startPriceTransition(()=>set(qty-1));notice(false);warn("")}}><Minus size={16}/></button>
  <span>{qty}</span>
- <button disabled={qty>=max} aria-label="Añadir una unidad" onClick={()=>{set(qty+1);notice(false);warn("")}}><Plus size={16}/></button>
+ <button disabled={qty>=max} aria-label="Añadir una unidad" onClick={()=>{startPriceTransition(()=>set(qty+1));notice(false);warn("")}}><Plus size={16}/></button>
  </div><button className="cta" onClick={()=>{const issue=addProduct(data,i.id,qty);warn(issue||"");notice(!issue)}}><ShoppingBag size={18} aria-hidden/>Agregar · {money(qty*(l.price-l.discount))}</button></div>
  <div role="status">{added&&"Añadido al carrito."}{error}</div>
  {(added||error)&&<Link className="back" href="/crear?modo=carrito">Ver carrito</Link>}</>}

@@ -5,7 +5,7 @@ import {usePathname} from "next/navigation"
 import {Menu,Search,ShoppingBag,UserRound,MessageCircle,X,Sparkle,ChevronDown,ArrowUpRight} from "lucide-react"
 import {Photo,Price} from "./collection"
 import {storedCart} from "./cart"
-import {useState,useEffect,useRef} from "react"
+import {ViewTransition,useState,useEffect,useRef,useTransition} from "react"
 import {api,wa,money,boxes,nameOf,type Catalog,type Line} from "./shop"
 
 type Message={id:string;body:string;staff:boolean;closed:boolean;seen:boolean}
@@ -45,11 +45,12 @@ function Chat({phone,code}:{phone?:string;code?:string}){
 function Navigation({data}:{data?:Catalog}){
  const path=usePathname()
  const [count,setCount]=useState(0)
+ const [,startCountTransition]=useTransition()
  const menu=useRef<HTMLDialogElement>(null)
  const dropdown=useRef<HTMLDetailsElement>(null)
  useEffect(()=>{
    function refresh(){
-     try{setCount(storedCart().reduce((sum,e)=>sum+("id" in e?e.qty:1),0))}catch{setCount(0)}
+     try{const next=storedCart().reduce((sum,e)=>sum+("id" in e?e.qty:1),0);startCountTransition(()=>setCount(next))}catch{startCountTransition(()=>setCount(0))}
    }
    function outside(e:Event){
      if(dropdown.current&&!dropdown.current.contains(e.target as Node))dropdown.current.open=false
@@ -79,7 +80,7 @@ function Navigation({data}:{data?:Catalog}){
  <div className="tools">
  <Link href="/catalogo?buscar=1" className="tool search-tool" aria-label="Buscar productos" title="Buscar productos"><Search/></Link>
  <Link href="/ticket" className="tool" aria-label="Mis pedidos" title="Mis pedidos"><UserRound/></Link>
- <Link href="/crear?modo=carrito" className="tool bag" aria-label={"Carrito, "+count+" artículos"} title="Carrito"><ShoppingBag/><span>{count}</span></Link>
+ <Link href="/crear?modo=carrito" className="tool bag" aria-label={"Carrito, "+count+" artículos"} title="Carrito"><ShoppingBag/><ViewTransition update="er-summary-update" default="none"><span>{count}</span></ViewTransition></Link>
  </div>
  <dialog ref={menu} aria-label="Menú de la tienda" className="menu-mobile">
  <button className="tool" aria-label="Cerrar menú" onClick={()=>menu.current?.close()}><X/></button>
@@ -96,13 +97,56 @@ function Navigation({data}:{data?:Catalog}){
 function Brand({data}:{data?:Catalog}){
  return <Link href="/" className="brand"><Image unoptimized width={58} height={58} src={data?.settings.logo||"/brand/logo-entre-recuerdos.webp"} alt=""/>{data?.settings.brand||"Entre Recuerdos"}</Link>
 }
+function ExperienceMotion(){
+ useEffect(()=>{
+  document.documentElement.classList.add("motion-ready")
+  const reduce=window.matchMedia("(prefers-reduced-motion: reduce)")
+  const seen=new Set<Element>()
+  let observer:IntersectionObserver|null=null
+  if("IntersectionObserver" in window)observer=new IntersectionObserver(entries=>{
+   for(const entry of entries)if(entry.isIntersecting){entry.target.classList.add("is-revealed");observer?.unobserve(entry.target)}
+  },{threshold:.12,rootMargin:"0px 0px -5% 0px"})
+  const scan=(scope:ParentNode)=>scope.querySelectorAll<HTMLElement>("[data-reveal]").forEach(item=>{
+   if(seen.has(item))return
+   seen.add(item)
+   if(reduce.matches){item.classList.add("is-revealed");return}
+   const group=item.parentElement?.closest<HTMLElement>("[data-stagger]")
+   if(group)item.style.setProperty("--reveal-delay",Math.max(0,Array.from(group.children).indexOf(item))*65+"ms")
+   if(observer)observer.observe(item);else item.classList.add("is-revealed")
+  })
+  scan(document)
+  const mutations=new MutationObserver(records=>records.forEach(record=>record.addedNodes.forEach(node=>{
+   if(node instanceof HTMLElement){if(node.matches("[data-reveal]"))scan(node.parentElement??document);else scan(node)}
+  })))
+  mutations.observe(document.querySelector(".store")??document.body,{childList:true,subtree:true})
+  const magnetic=(event:PointerEvent)=>{
+   const target=event.target instanceof Element?event.target.closest<HTMLElement>("[data-magnetic]"):null
+   if(!target||event.pointerType==="touch"||reduce.matches)return
+   const rect=target.getBoundingClientRect(),x=event.clientX-(rect.left+rect.width/2),y=event.clientY-(rect.top+rect.height/2)
+   target.style.setProperty("--mag-x",Math.max(-5,Math.min(5,x*.09))+"px")
+   target.style.setProperty("--mag-y",Math.max(-5,Math.min(5,y*.09))+"px")
+  }
+  const reset=(event:PointerEvent)=>{
+   const target=event.target instanceof Element?event.target.closest<HTMLElement>("[data-magnetic]"):null
+   if(target&&event.relatedTarget instanceof Node&&target.contains(event.relatedTarget))return
+   if(target){target.style.setProperty("--mag-x","0px");target.style.setProperty("--mag-y","0px")}
+  }
+  const motionChange=()=>{if(reduce.matches){observer?.disconnect();document.querySelectorAll("[data-reveal]").forEach(el=>el.classList.add("is-revealed"))}else scan(document)}
+  document.addEventListener("pointermove",magnetic,{passive:true})
+  document.addEventListener("pointerout",reset)
+  reduce.addEventListener("change",motionChange)
+  return ()=>{mutations.disconnect();observer?.disconnect();document.removeEventListener("pointermove",magnetic);document.removeEventListener("pointerout",reset);reduce.removeEventListener("change",motionChange)}
+ },[])
+ return null
+}
 export function Shell({children,data,code}:{children:React.ReactNode;data?:Catalog;code?:string}){
  const s=data?.settings
  return <div className="store">
+ <ExperienceMotion/>
  <a className="skip" href="#contenido">Saltar al contenido</a>
  <div className="announcement"><Sparkle size={13} aria-hidden/> Detalles y regalos personalizados en Perú <Sparkle size={13} aria-hidden/></div>
  <header className="site-head"><div className="wrap mast"><Navigation data={data}/></div></header>
- <main id="contenido" tabIndex={-1}>{children}</main>
+ <main id="contenido" tabIndex={-1}><ViewTransition default="er-page">{children}</ViewTransition></main>
  <footer className="site-foot" id="contacto"><div className="wrap">
  <div><Brand data={data}/><p>Detalles para regalar y regalarte.</p></div>
  <div><strong>Tienda</strong><Link href="/catalogo">Catálogo</Link><Link href="/crear?modo=caja">Arma tu caja</Link><Link href="/ticket">Mis pedidos</Link></div>
@@ -122,9 +166,9 @@ export function Boxes({data}:{data:Catalog}){
  if(!models.length||!data.settings.open)return null
  return <section className="wrap picks" id="cajas">
  <div className="section-top"><h2>Elige tu caja</h2><Link className="back" href="/crear?modo=caja">Comparar cajas <ArrowUpRight size={18}/></Link></div>
- <ul className="collection box-list">{models.map(i=><li key={i.id}>
+ <ul className="collection box-list" data-stagger>{models.map(i=><li key={i.id} data-reveal="product-card">
   <Link className="product-link" href={"/crear?caja="+encodeURIComponent(i.id)}>
-   <div className="still"><Photo src={i.image||i.images?.[0]} alt={nameOf(i)}/></div>
+   <div className="still"><ViewTransition name={"product-image-"+i.id} default="none" share="product-morph"><Photo src={i.image||i.images?.[0]} alt={nameOf(i)}/></ViewTransition></div>
    <div className="caption"><div><h3>{nameOf(i)}</h3>
    <p>{i.dimensions&&i.dimensions+" · "}De {i.min} a {i.max} espacios</p>
    Precio base <Price item={i} data={data}/></div><ArrowUpRight size={21} aria-hidden/></div>

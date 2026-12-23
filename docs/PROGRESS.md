@@ -74,11 +74,15 @@ Entorno local con Node 24, Chromium de Playwright, PW y PLAYWRIGHT_BROWSERS_PATH
 - Verificación remota: `admins` devuelve un único rol `owner`; `commerce('dashboard')` devuelve `owner`; RLS sigue habilitado en `admins`, `categories`, `items`, `orders` y `proofs`.
 - En código local, el estado de error de servicio ahora conserva el contexto de acceso y permite reintentar/cerrar sesión; la API rechaza cualquier rol fuera de la lista explícita. No se quitaron factores MFA ni se ampliaron permisos.
 - Validación local: `npm.cmd test` (17/17), lint, typecheck y `next build --webpack` pasan. El build Turbopack estándar no pudo abrir sockets loopback por el sandbox (`EACCES`). No se ejecutó el browser harness: Playwright no está instalado; la prueba PGlite tampoco pudo arrancar porque falta `@electric-sql/pglite`.
-- El acceso final con credenciales reales/AAL2 requiere que la propietaria entre en `/admin`; no compartir el código MFA. La migración de base ya está aplicada. Se requiere nuevo deploy para publicar el estado UI/API de recuperación y el mensaje de error corregido.
+- El acceso final con credenciales reales/AAL2 requiere que la propietaria entre en `/admin`; no compartir el código MFA. La migración de base ya está aplicada. Estado UI/API publicado después en el commit `c109041`; la prueba final con la cuenta real/AAL2 sigue pendiente.
 
 # Taste Skill · Fase 04
 
 - Se mantiene la identidad original y se refina el primer nivel de la portada: CTA más directo, categorías dinámicas con fotos administradas y una guía de compra en composición editorial asimétrica. No se inventan artículos ni fotografías. La base remota consultada tiene cero artículos activos y cero categorías.
 - Auditoría visual mediante código y activos de marca completada; la inspección renderizada no pudo abrir Chromium/Edge en el sandbox (pipe del navegador se cerró). `next build --webpack` sí compiló el HTML; falta una inspección visual de navegador fuera del sandbox.
 - Validación local tras los cambios: `npm.cmd test` (17/17), lint, typecheck y `next build --webpack` pasan. No se ha ejecutado el browser harness porque Playwright no está instalado.
-- Esta iteración visual aún no está publicada. El deploy de producción actual es el commit `48ecc59`.
+- La capa visual inicial está publicada en producción desde el commit `c109041`. El complemento de movimiento está implementado localmente; falta revisión visual en navegador y publicacion.
+
+## Movimiento editorial · complemento de fase 04
+
+Se integraron reveals con IntersectionObserver, máscara para el hero/categorías, CTA magnético acotado, FLIP del selector del constructor, respuesta de resorte, crossfade de rutas, resumen comercial y elementos compartidos de fotografía con React ViewTransition. Sin dependencias nuevas. Las pruebas automatizadas y compilación de producción pasan; la captura local sigue pendiente porque el navegador del entorno cierra el pipe CDP. Consulta MOTION_SYSTEM.md para límites y refinamientos de fase 06.

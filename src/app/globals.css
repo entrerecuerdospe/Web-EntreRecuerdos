@@ -102,5 +102,5 @@ button:disabled{opacity:.56;cursor:not-allowed}
  .site-foot .wrap>div:first-child,.site-foot .wrap>div:last-child{grid-column:1/-1}
  .site-foot .wrap>div{min-width:0}
 }
-@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}::view-transition-old(*),::view-transition-new(*){animation:none!important}}
 @media print{.store :is(.site-head,.announcement,.site-foot,.private,button,form,.parcel,.sheet a){display:none}.store .sheet{margin:.5rem auto}.store .sheet h1,.store .sheet h2{font-size:18pt}}

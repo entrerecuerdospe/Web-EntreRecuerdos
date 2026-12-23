@@ -26,13 +26,13 @@ export default function Home(){
  <section className="hero wrap">
  <div className="hero-copy">
  <p className="eyebrow"><Sparkle size={15} fill="currentColor" aria-hidden/>Boutique de regalos</p>
- <h1>{data?.settings.headline||<>Pequeños detalles,<br/><em>grandes recuerdos.</em></>}</h1>
+ <h1 data-reveal="editorial">{data?.settings.headline||<>Pequeños detalles,<br/><em>grandes recuerdos.</em></>}</h1>
  <p className="lead">Elige un detalle para ti o combina tus favoritos en una caja.</p>
  <div className="hero-actions">
- <Link className="cta" href="/crear?modo=caja"><Gift size={20} aria-hidden/>Arma tu caja</Link>
+ <Link className="cta" data-magnetic href="/crear?modo=caja"><Gift size={20} aria-hidden/>Arma tu caja</Link>
  <Link className="back" href="/catalogo">Ver catálogo <ArrowRight size={18} aria-hidden/></Link>
  </div></div>
- <Image className="hero-art" unoptimized preload src="/brand/regalo-acuarela.webp" width={1536} height={1024} alt="Acuarela de una caja con lazo borgoña, flores y un sobre sellado con un corazón"/>
+ <Image className="hero-art" data-reveal="image" unoptimized preload src="/brand/regalo-acuarela.webp" width={1536} height={1024} alt="Acuarela de una caja con lazo borgoña, flores y un sobre sellado con un corazón"/>
  </section>
  <div className="service-band"><ul className="wrap">
  <li><Gift/><span><strong>Cajas a tu medida</strong>Elige cada detalle</span></li>
@@ -42,7 +42,7 @@ export default function Home(){
  {state.failed&&<p className="wrap load-failure" role="alert">No pudimos consultar la disponibilidad. <button className="back" onClick={state.reload}>Reintentar</button></p>}
  {categories.length>0&&<section className="wrap families">
   <div className="family-heading"><div><p className="eyebrow">Encuentra tu próximo detalle</p><h2>Explora por categoría</h2></div><p>Una selección para regalar o guardar para ti.</p></div>
-  <div className="category-editorial">{categories.map(c=><Link className="category-story" key={c.id} href={"/catalogo?categoria="+encodeURIComponent(c.id)}>
+  <div className="category-editorial" data-stagger>{categories.map(c=><Link className="category-story" data-reveal="editorial-card" key={c.id} href={"/catalogo?categoria="+encodeURIComponent(c.id)}>
     <span className="category-photo"><Photo src={c.image||undefined} alt={c.image?c.name:""}/></span>
     <span className="category-caption"><span>{c.name}</span><ArrowUpRight size={20} aria-hidden/></span>
   </Link>)}</div>

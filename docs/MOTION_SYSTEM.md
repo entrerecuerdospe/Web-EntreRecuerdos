@@ -2,7 +2,7 @@
 
 ## Ajustes editoriales · Fase 04
 
-Las fotografías administradas de categoría tienen un acercamiento corto al hover y la flecha acompaña la acción. No hay movimiento automático ni movimiento ligado al scroll. Los enlaces conservan su foco visible y el sistema global anula transiciones con `prefers-reduced-motion`. Las tres filas de guía no dependen de animación para explicar orden o estado.
+Las fotografías administradas de categoría tienen un acercamiento corto al hover y la flecha acompaña la acción. No hay reproducción automática, paralaje ni progreso ligado al scroll; los reveals editoriales se activan una vez al entrar en viewport. Los enlaces conservan su foco visible y el sistema global anula transiciones con `prefers-reduced-motion`. Las tres filas de guía no dependen de animación para explicar orden o estado.
 
 El objetivo es reconocer una selección y mantener la orientación durante la compra.
 
@@ -10,6 +10,17 @@ El objetivo es reconocer una selección y mantener la orientación durante la co
 - Los pasos del constructor cambian el foco hacia el título. El resumen móvil se abre por acción directa. El total y las restricciones deben actualizarse de inmediato.
 - El historial muestra únicamente eventos persistidos. No animar una confirmación antes de la respuesta del servidor. Las transiciones de interfaz se anulan con prefers-reduced-motion. Verificar también los cambios de foco y la impresión.
 
-## Experimentos posteriores
+## Principios que se mantienen
 
-Evaluar fundido de galería o transición compartida entre tarjeta y ficha conservando el foco. Ensayar FLIP al cambiar cantidades y al reordenar líneas solo si evita saltos. Considerar un resorte corto al abrir el resumen. Dejar fuera de pago y formularios los efectos magnéticos, el paralaje y los desplazamientos automáticos. No añadir nuevas bibliotecas sin medir el coste.
+Las transiciones de ruta y resumen no deben tapar navegación, formularios o mensajes operativos. Las animaciones contextuales no anticipan confirmaciones del servidor y mantienen el foco y la altura del contenido.
+## Capa implementada · fase 04 complementaria
+
+- La navegación pública usa `React.ViewTransition` con un crossfade breve del contenido; el encabezado queda estable. La compatibilidad es progresiva: navegadores sin View Transitions mantienen su navegación normal. Las imágenes de productos comparten identidad entre ficha de catálogo y detalle, y las imágenes de cajas enlazan selección y constructor cuando el navegador puede emparejar ambos elementos.
+- El hero combina revelado editorial del titular y máscara vertical de su ilustración. Las categorías y colecciones usan stagger discreto al entrar en viewport, sin animar todas las secciones ni alterar su altura reservada.
+- El CTA principal usa un desplazamiento magnético de hasta 5 px solo con puntero no táctil. Los controles de caja tienen respuesta de resorte al presionar. En el constructor, las filas de productos usan FLIP mediante Web Animations API cuando la lista refluye; los artículos añadidos aparecen en la composición del resumen, y total/capacidad tienen crossfade asociado a transiciones React.
+- El movimiento se desactiva con `prefers-reduced-motion`; las acciones no esperan a que terminen animaciones. No se añadió ninguna dependencia de animación.
+- Verificación: `npm test` (17/17), lint, typecheck y `next build --webpack` pasaron. La inspección renderizada con `scripts/look.mjs` quedó bloqueada porque Chromium cerró el pipe CDP; no se pudo comprobar la apariencia en navegador local. El catálogo consultado no tenía artículos/categorías activos, por lo que las transiciones con productos reales requieren revisión cuando el catálogo tenga contenido.
+
+### Refinamiento para fase 06
+
+Revisar el ritmo y el recorte de las máscaras en Safari y Firefox, comprobar el emparejamiento de imágenes compartidas entre rutas con datos comerciales reales y calibrar el FLIP en móviles de gama media. Mantener las transiciones fuera de la aprobación de pago, autenticación y mensajes de estado operativo. Evitar añadir otro motor de animación.

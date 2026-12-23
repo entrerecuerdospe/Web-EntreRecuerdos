@@ -1,7 +1,7 @@
 "use client"
 import Link from "next/link"
 import Image from "next/image"
-import {useState} from "react"
+import {useState,ViewTransition} from "react"
 import {ArrowUpRight,ImageOff} from "lucide-react"
 import {type Item,type Catalog,available,money,nameOf,line} from "./shop"
 
@@ -18,9 +18,9 @@ export function Price({item,data,qty=1}:{item:Item;data:Catalog;qty?:number}){
  return <span className="price">{discount>0&&<del>{money(price)}</del>} {money(price-discount)}</span>
 }
 export function Collection({items,data}:{items:Item[];data:Catalog}){
- return <ul className="collection">{items.map(i=><li key={i.id}>
+ return <ul className="collection" data-stagger>{items.map(i=><li key={i.id} data-reveal="product-card">
  <Link href={"/producto?id="+encodeURIComponent(i.id)} className="product-link">
- <div className="still"><Photo src={i.image||i.images?.[0]} alt={nameOf(i)}/>{available(i)<=0&&<span className="badge">Agotado</span>}</div>
+ <div className="still"><ViewTransition name={"product-image-"+i.id} default="none" share="product-morph"><Photo src={i.image||i.images?.[0]} alt={nameOf(i)}/></ViewTransition>{available(i)<=0&&<span className="badge">Agotado</span>}</div>
  <div className="caption"><div><small>{i.category}</small><h3>{nameOf(i)}</h3><Price item={i} data={data}/></div><ArrowUpRight aria-hidden size={21}/></div>
  </Link></li>)}</ul>
 }
