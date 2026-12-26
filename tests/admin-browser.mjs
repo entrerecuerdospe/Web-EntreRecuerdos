@@ -29,6 +29,14 @@ try {
   const button=name=>page.getByRole("button",{name,exact:true})
   const field=name=>page.locator('[name="'+name+'"]')
   await page.goto("https://localhost/admin")
+  async function checkWidths(){
+    for(const width of [320,360,390,430,768,1024,1280,1440,1920]){
+      await page.setViewportSize({width,height:900})
+      assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth-innerWidth),0,"admin "+width)
+    }
+  }
+  await field("email").waitFor()
+  await checkWidths()
   await field("email").fill("fixture@example.invalid")
   await field("password").fill("fixture")
   await button("Iniciar sesión").click()
@@ -57,6 +65,17 @@ try {
   await page.getByText(/Disponible 4/).waitFor()
   assert.equal(db.items[0].price,125)
   assert.equal(db.items[0].category_id,db.categories[0].id)
+  await checkWidths()
+  session=false
+  await button("Crear producto").click()
+  await field("name").fill("Test")
+  await field("category_id").selectOption({label:"Fixture"})
+  await field("price").fill("1.25")
+  await field("stock").fill("4")
+  await field("space").fill("2")
+  await button("Guardar").click()
+  await field("email").waitFor()
+  assert.equal(await field("totp").count(),0)
   assert.deepEqual(errors,[])
   console.log("OK admin UI, simulated MFA and catalog API")
 } finally { await browser.close() }

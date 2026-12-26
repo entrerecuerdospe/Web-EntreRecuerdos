@@ -6,7 +6,7 @@ const pw=createRequire(import.meta.url)(process.env.PW||"playwright")
 const browser=await pw.chromium.launch()
 const output="output/phase3"
 mkdirSync(output,{recursive:true})
-const widths=[360,390,430,768,1024,1440,1920]
+const widths=[320,360,390,430,768,1024,1280,1440,1920]
 const fixture={id:"p",kind:"product",name:"Prueba",category_id:"child",price:120,active:true,stock:3,reserved:0,variant:"A",featured:true,images:[],boxes:[]}
 const data={settings:{open:true,minutes:10,yape:true,fee:0},reviews:[],discounts:[],
  categories:[{id:"a",name:"Coleccionables"},{id:"child",name:"Llaveros de personajes",parent_id:"a"}],
@@ -85,6 +85,8 @@ try{
  await page.getByRole("button",{name:/Agregar/}).click()
  await page.getByText("Añadido al carrito.").waitFor()
  assert.deepEqual(await page.evaluate(()=>JSON.parse(sessionStorage.getItem("er_cart_v2")).cart),[{id:"p",qty:2}])
+ await button("Añadir una unidad").waitFor()
+ assert.ok(await button("Añadir una unidad").isDisabled())
  await visit("crear?modo=carrito")
  await page.getByRole("heading",{name:"Tu carrito"}).waitFor()
  assert.ok(await page.getByText("Prueba · A").count())
@@ -94,5 +96,5 @@ try{
  await button("Reintentar").click()
  await page.locator(".product-link").first().waitFor()
  assert.deepEqual(errors,[])
- console.log("OK 49 vistas de tienda, navegación, búsqueda, filtros, galería y carrito")
+ console.log("OK 63 vistas de tienda, navegación, búsqueda, filtros, galería y carrito")
 }finally{await browser.close()}

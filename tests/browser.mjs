@@ -16,7 +16,7 @@ async function inspect(){
    if(!process.env.ER_VISUAL)return
    await mkdir("output/phase3",{recursive:true})
    await page.evaluate(()=>document.fonts.ready)
-   for(const width of [360,390,430,768,1024,1440,1920]){
+   for(const width of [320,360,390,430,768,1024,1280,1440,1920]){
      await page.setViewportSize({width,height:width<700?844:930})
      await page.evaluate(()=>window.scrollTo(0,0))
      const layout=await page.evaluate(()=>{
@@ -69,7 +69,8 @@ async function inspect(){
  await button("Continuar").click()
  await button("Volver").click()
  await button("Continuar").click()
- await page.getByLabel("Dedicatoria").fill("Prueba")
+ await page.getByLabel("Dedicatoria").pressSequentially("Prueba")
+ assert.equal(await page.getByLabel("Dedicatoria").inputValue(),"Prueba")
  await stage("dedicatoria")
  await button("Continuar").click()
  await stage("vista")
@@ -107,9 +108,13 @@ async function inspect(){
  assert.equal(ticket.method,"yape")
  assert.equal(ticket.phone,"000000000")
  await page.locator("input[type=file]").setInputFiles("src/app/icon.png")
+ const preview=page.getByAltText("Vista previa de tu captura")
+ await preview.waitFor()
+ assert.match(await preview.getAttribute("src"),/^blob:/)
  await button("Enviar comprobante").click()
  await page.getByText("Estamos verificando tu pago.").waitFor()
  await stage("verificacion")
+ assert.equal(await preview.count(),0)
  assert.deepEqual(errors,[])
  assert(proof)
  assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth))

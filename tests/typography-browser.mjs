@@ -23,6 +23,20 @@ try {
  await title.evaluate(h=>Promise.all(h.getAnimations().map(a=>a.finished)))
  for(const width of [320,360,390,430,768,1024,1280,1440,1920]){
    await page.setViewportSize({width,height:960})
+   if(process.env.CHECK_TYPE){
+     const clipped=await title.evaluate(h=>{
+       const anim=h.getAnimations()[0]
+       if(!anim)return false
+       anim.pause()
+       for(const t of [0,80,320,699]){
+         anim.currentTime=t
+         if(getComputedStyle(h).clipPath!=="none")return true
+       }
+       anim.finish()
+       return false
+     })
+     assert.equal(clipped,false)
+   }
    const box=await title.boundingBox()
    const clip={x:Math.max(0,Math.floor(box.x)-10),y:Math.floor(box.y)-16,width:Math.ceil(box.width)+20,height:Math.ceil(box.height)+44}
    const info=await title.evaluate(h=>{
@@ -39,6 +53,20 @@ try {
      console.log("TITLE"+width+"="+jpg.toString("base64"))
    }
    if(process.env.CHECK_TYPE) {
+     await title.evaluate(h=>{
+       const em=h.querySelector("em")
+       const saved=em.textContent
+       em.textContent="g j p q y ñ Á É Í Ó Ú ¿sí? ¡ya!"
+       for(const family of ["Georgia, serif","var(--font-serif)"]){
+         h.style.fontFamily=family
+         for(let node=em;node;node=node.parentElement){
+           const css=getComputedStyle(node)
+           if(css.clipPath!=="none"||["hidden","clip"].includes(css.overflowY))throw Error("Recorte en "+node.tagName)
+         }
+       }
+       h.style.removeProperty("font-family")
+       em.textContent=saved
+     })
      assert.equal(info[2],"none")
      assert.equal(info[3],0)
      assert.ok(before.equals(free))

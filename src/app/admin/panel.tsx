@@ -95,7 +95,16 @@ export default function Panel() {
         await refresh()
       }
       success?.()
-    } catch (e) { setNotice(showError(e)); if (e instanceof ApiError && e.status === 401) setDb(undefined) }
+    } catch (e) {
+      if (db && e instanceof ApiError && e.status === 401) {
+        setDb(undefined)
+        setFactor(undefined)
+        setMenu(false)
+        setTab(tabs[0])
+        setMode('login')
+        setNotice('Tu sesión expiró. Inicia sesión de nuevo.')
+      } else setNotice(showError(e))
+    }
     finally { setBusy(false) }
   }
   function navigate(section:string) {
@@ -119,7 +128,7 @@ export default function Panel() {
     <div className="login-form">
     <p className="admin-kicker"><ShieldCheck aria-hidden size={17}/>Acceso del equipo</p>
     <h1>{mode === 'mfa' ? 'Verifica tu acceso' : mode === 'recover' ? 'Recuperar acceso' : mode === 'reset' ? 'Nueva contraseña' : 'Administración'}</h1>
-    {mode === 'loading' ? <p>Verificando acceso…</p> : <form key={mode} onSubmit={e => {
+    {mode === 'loading' ? <p role="status">Verificando acceso…</p> : <form key={mode} onSubmit={e => {
       e.preventDefault()
       const data = Object.fromEntries(new FormData(e.currentTarget))
       void run(mode, mode === 'reset' ? { ...data, access_token: token.current } : mode === 'mfa' ? { ...data, factor: factor?.id } : data)
@@ -129,7 +138,7 @@ export default function Panel() {
       {mode === 'mfa' && factor?.qr && <><p>Escanea este QR privado con tu aplicación de autenticación. No lo compartas.</p>
         <Image unoptimized alt="Configura el segundo factor" src={factor.qr} width={220} height={220} /></>}
       {['mfa', 'reset'].includes(mode) && <label>Código de la aplicación de autenticación{mode === 'reset' && ' (si ya la configuraste)'}
-        <input name="totp" type="text" inputMode="numeric" autoComplete="one-time-code" pattern="[0-9]{6}" required={mode === 'mfa'} /></label>}
+        <input autoFocus={mode === 'mfa'} name="totp" type="text" inputMode="numeric" autoComplete="one-time-code" pattern="[0-9]{6}" required={mode === 'mfa'} /></label>}
       <button className="primary" disabled={busy}>{mode === 'login' ? 'Iniciar sesión' : mode === 'reset' ? 'Guardar contraseña' : mode === 'mfa' ? 'Verificar acceso' : 'Enviar enlace'}</button>
       <button type="button" disabled={busy} onClick={() => { if (mode === 'mfa') void run('logout'); else setMode(mode === 'login' ? 'recover' : 'login'); setNotice('') }}>{mode === 'login' ? 'Olvidé mi contraseña' : 'Volver al inicio de sesión'}</button>
     </form>}{status}</div><Link className="admin-return" href="/"><ArrowLeft aria-hidden size={17}/>Volver a la tienda</Link></section>

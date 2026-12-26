@@ -58,6 +58,8 @@ function Tracking({order}:{order:Order}) {
 function Payment({order, token, offline, submitted}:{order:Order;token?:string;offline:boolean;submitted:()=>void}) {
   const [sending,wait]=useState(false)
   const [error,warn]=useState("")
+  const [preview,setPreview]=useState("")
+  useEffect(()=>()=>{if(preview)URL.revokeObjectURL(preview)},[preview])
   const s=order.details, yape=order.method==="yape"
   const retry=order.payment!=="pending"
   const referenceHelp=yape?"Los 3 dígitos de la confirmación del pago. Nunca ingreses tu PIN, contraseña ni código de autorización.":"Solo la referencia del pago realizado."
@@ -77,6 +79,7 @@ function Payment({order, token, offline, submitted}:{order:Order;token?:string;o
     {yape&&<p>{s.qr&&s.number?"Escanea el QR o usa el número en tu aplicación. ":""}Comprueba el titular y el importe antes de confirmar.</p>}
     <form onSubmit={async e=>{
       e.preventDefault()
+      if(sending||offline)return
       const f=new FormData(e.currentTarget)
       f.set("code",order.code)
       if(token)f.set("token",token)
@@ -87,13 +90,19 @@ function Payment({order, token, offline, submitted}:{order:Order;token?:string;o
     }}>
       <h3>Envía tu comprobante</h3>
       <label>Captura del pago
-        <input required type="file" name="file" aria-describedby="file-info" accept="image/jpeg,image/png,image/webp" onChange={e=>{
+        <input required disabled={sending} type="file" name="file" aria-describedby="file-info" accept="image/jpeg,image/png,image/webp" onChange={e=>{
           const file=e.currentTarget.files?.[0]
-          const invalid=file&&file.size>4*1024*1024?"El archivo supera los 4 MB. Elige una imagen más pequeña.":""
+          const invalid=file&&!["image/jpeg","image/png","image/webp"].includes(file.type)?"Elige una imagen JPG, PNG o WebP.":file&&file.size>4*1024*1024?"El archivo supera los 4 MB. Elige una imagen más pequeña.":""
+          setPreview(file&&!invalid?URL.createObjectURL(file):"")
           e.currentTarget.setCustomValidity(invalid)
           warn(invalid)
         }}/>
       </label>
+      {preview&&<figure className="proof-preview">
+        <Image unoptimized src={preview} width={320} height={400} alt="Vista previa de tu captura"
+          onError={()=>{setPreview("");warn("No pudimos mostrar la vista previa. Revisa la imagen antes de enviarla.")}}/>
+        <figcaption>Vista previa en este dispositivo. Aún no se ha enviado.</figcaption>
+      </figure>}
       <small id="file-info">JPG, PNG o WebP de hasta 4 MB. Evita incluir tu saldo u otros movimientos.</small>
       <label>{yape?"Código de seguridad de la operación":"Número de operación o referencia"}
         <input required name="reference" aria-describedby="reference-info" inputMode={yape?"numeric":"text"} autoComplete="off" pattern={yape?"[0-9]{3}":undefined} maxLength={yape?3:60}/>
@@ -163,7 +172,7 @@ export default function Ticket({initial,credentials}:{initial:Order;credentials:
     <button className="back order-refresh" disabled={syncing} onClick={()=>refresh(true)}><RefreshCw size={16} aria-hidden/>{syncing?"Actualizando…":"Actualizar pedido"}</button>
     <div className="order-grid">
       <div>
-        {needsProof&&<Payment order={o} token={token} offline={offline} submitted={()=>{
+        {needsProof&&<Payment key={o.code} order={o} token={token} offline={offline} submitted={()=>{
           set(current=>({...current,payment:"review"}))
           requestAnimationFrame(()=>heading.current?.focus())
           void refresh()

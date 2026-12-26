@@ -3,7 +3,7 @@
 .hero-copy{position:relative;z-index:1}
 .hero-copy .eyebrow{margin-bottom:1.55rem}
 .hero-copy .eyebrow::after{content:"";width:3rem;height:1px;background:var(--rose)}
-.store .hero h1{color:var(--ink);font-size:clamp(3rem,5.6vw,5.22rem);line-height:1.015;letter-spacing:-.049em;text-wrap:balance}
+.store .hero h1{color:var(--ink);font-size:clamp(3rem,5.6vw,5.22rem);line-height:var(--leading-display);letter-spacing:-.049em;text-wrap:balance}
 .hero h1 em{color:var(--wine);font-weight:600;letter-spacing:-.045em}
 .lead{margin-block:1.45rem 1.9rem;max-width:38ch;font-size:clamp(1rem,1.25vw,1.18rem);color:#594347;line-height:1.65;text-wrap:pretty}
 .hero-actions,.section-top,.result-count,.buy-row,.caption,.thumbs,.guide h3,.guide .eyebrow,.opinions span{display:flex;align-items:center;gap:1rem;flex-wrap:wrap}
@@ -178,11 +178,10 @@
 /* Motion language: restrained editorial reveals, shared product imagery and tactile selection. */
 @media (prefers-reduced-motion:no-preference){
  /* Motion is progressive enhancement: every element is visible until JS observes it. */
- .motion-ready .hero-copy [data-reveal="editorial"].is-revealed,.motion-ready .er-builder .er-top [data-reveal="editorial"].is-revealed{animation:er-editorial-reveal 620ms cubic-bezier(.2,.72,.22,1) 80ms both}
+ .motion-ready .hero-copy [data-reveal="editorial"].is-revealed,.motion-ready .er-builder .er-top [data-reveal="editorial"].is-revealed{animation:er-editorial-reveal 620ms cubic-bezier(.2,.72,.22,1) 80ms backwards}
  .motion-ready [data-reveal="image"].is-revealed{animation:er-image-reveal 720ms cubic-bezier(.2,.72,.22,1) both}
  .motion-ready [data-reveal="editorial-card"].is-revealed,.motion-ready [data-reveal="product-card"].is-revealed,.motion-ready [data-reveal="gift-product"].is-revealed,.motion-ready [data-reveal="gift-item"].is-revealed{animation:er-card-reveal 470ms cubic-bezier(.2,.72,.22,1) var(--reveal-delay,0ms) both}
  .motion-ready .category-story[data-reveal].is-revealed .category-photo{animation:er-image-reveal 620ms cubic-bezier(.2,.72,.22,1) var(--reveal-delay,0ms) both}
- .category-photo>img,.still img{will-change:transform}
  .store .cta[data-magnetic]{translate:var(--mag-x,0px) var(--mag-y,0px);transition:translate 280ms cubic-bezier(.2,.78,.25,1),background-color var(--ease),color var(--ease)}
  .er-controls button:not(:disabled),.er-models>button,.er-sticky>.cta{transition:scale 380ms cubic-bezier(.2,.8,.25,1.35),background-color var(--ease),color var(--ease)}
  .er-controls button:not(:disabled):active,.er-models>button:not(:disabled):active,.er-sticky>.cta:active{scale:.975}
@@ -201,7 +200,27 @@
 @keyframes er-page-in{from{opacity:0}to{opacity:1}}
 @keyframes er-value-out{to{opacity:0;transform:translateY(-3px)}}
 @keyframes er-value-in{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:translateY(0)}}
-@keyframes er-editorial-reveal{from{opacity:.76;clip-path:inset(0 0 14% 0);transform:translateY(5px)}to{opacity:1;clip-path:inset(0);transform:translateY(0)}}
+@keyframes er-editorial-reveal{from{opacity:.76;transform:translateY(.065em)}to{opacity:1;transform:translateY(0)}}
 @keyframes er-image-reveal{from{clip-path:inset(0 0 14% 0);transform:translateY(5px) scale(.985)}to{clip-path:inset(0);transform:translateY(0) scale(1)}}
 @keyframes er-card-reveal{from{opacity:.78;transform:translateY(9px)}to{opacity:1;transform:translateY(0)}}
 @keyframes er-gift-arrive{from{scale:.94}to{scale:1}}
+
+.hero-copy,.guide-layout>*,.guide li>*,.product-detail>*,.caption>div,.faq .wrap>*{min-width:0}
+.guide{container-type:inline-size}
+@container (max-width:60rem){
+ .guide-layout{grid-template-columns:minmax(0,1fr)}
+ .guide-intro{position:static}
+}
+@container (max-width:30rem){
+ .guide li{grid-template-columns:min(22%,5rem) minmax(0,1fr);gap:.35rem 1rem}
+ .guide li img{grid-area:1/1/3/2;width:100%;height:auto}
+ .guide-step,.guide li>div{grid-column:2}
+}
+@media(max-width:430px){
+ .hero-actions{gap:.6rem 1.25rem}
+ .service-band ul{grid-template-columns:1fr;gap:.75rem;width:88%}
+ .service-band li{flex-direction:row;align-items:center;justify-content:start;text-align:left;gap:1rem;padding:0}
+ .service-band li+li{border:0}
+ .service-band span{font-size:.875rem}
+ .service-band strong{font-size:1rem}
+}

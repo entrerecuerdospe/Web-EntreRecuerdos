@@ -1,7 +1,7 @@
 "use client"
 import Link from "next/link"
 import {useSearchParams} from "next/navigation"
-import {Suspense,useEffect,useLayoutEffect,useRef,useState,useTransition,ViewTransition} from "react"
+import {Suspense,useEffect,useLayoutEffect,useRef,useState,ViewTransition} from "react"
 import Image from "next/image"
 import {Plus,Minus,ArrowRight,ArrowLeft,Pencil,Trash2,Check,ChevronUp,ShoppingBag,Gift,Package,Mail,X} from "lucide-react"
 import {Shell,Summary} from "../shell"
@@ -96,7 +96,7 @@ function Breakdown({data,products,remove}:{data:Catalog; products:ProductEntry[]
 
 function Products({data,boxEntry,counts,singles,update}:{data:Catalog;singles:ProductEntry[];boxEntry?:BoxEntry;counts:Map<string,number>;update:(products:ProductEntry[],message?:string)=>void}){
  const [search,query]=useState(""),[category,filter]=useState("")
- const listRef=useRef<HTMLDivElement>(null),previous=useRef(new Map<string,DOMRect>())
+ const listRef=useRef<HTMLDivElement>(null),previous=useRef(new Map<string,number>())
  const box=data.items.find(i=>i.id===boxEntry?.box)
  const products=boxEntry?.products??singles
  const items=data.items.filter(i=>i.kind==="product"&&i.active&&!i.archived).sort((a,b)=>Number(!!b.featured)-Number(!!a.featured))
@@ -105,17 +105,21 @@ function Products({data,boxEntry,counts,singles,update}:{data:Catalog;singles:Pr
  const list=items.filter(i=>(!category||i.category_id===category||categoryOf(i.category_id)?.parent_id===category)&&nameOf(i).toLocaleLowerCase().includes(search.trim().toLocaleLowerCase()))
  useLayoutEffect(()=>{
   const nodes=listRef.current?.querySelectorAll<HTMLElement>("[data-product-key]")??[]
-  const next=new Map<string,DOMRect>()
+  if(window.matchMedia("(prefers-reduced-motion: reduce)").matches||!Element.prototype.animate){
+   previous.current.clear()
+   return
+  }
+  const next=new Map<string,number>()
+  for(const node of nodes)next.set(node.dataset.productKey!,node.offsetTop)
   for(const node of nodes){
-   const key=node.dataset.productKey!,rect=node.getBoundingClientRect(),old=previous.current.get(key)
-   if(old&&!window.matchMedia("(prefers-reduced-motion: reduce)").matches){
-    const dx=old.left-rect.left,dy=old.top-rect.top
-    if(dx||dy)node.animate([{transform:`translate(${dx}px, ${dy}px)`},{transform:"translate(0, 0)"}],{duration:360,easing:"cubic-bezier(.2,.75,.25,1)"})
-   }
-   next.set(key,rect)
+   const key=node.dataset.productKey!,old=previous.current.get(key)
+   if(old===undefined)continue
+   const dy=old-next.get(key)!
+   if(dy&&Math.abs(dy)<window.innerHeight)node.animate(
+    [{translate:"0 "+dy+"px"},{translate:"0 0"}],{duration:300,easing:"cubic-bezier(.2,.75,.25,1)"})
   }
   previous.current=next
- },[list,products])
+ },[search,category,data])
  return <>
  {box&&<div className="er-caption"><h2>{nameOf(box)}</h2><p>De {box.min} a {box.max} espacios{box.max_items?" · Hasta "+box.max_items+(box.max_items===1?" artículo":" artículos"):""}</p></div>}
  <div className="er-filters"><label>Buscar productos<input type="search" value={search} onChange={e=>query(e.target.value)}/></label>
@@ -127,8 +131,8 @@ function Products({data,boxEntry,counts,singles,update}:{data:Catalog;singles:Pr
  const total=counts.get(i.id)??0
  const reason=box&&!fits(i,box.id)?"No cabe en este modelo":total>=available(i)||q>=9999?"Sin más stock":box&&used+i.space>box.max?"No queda espacio suficiente":box&&count>=(box.max_items??Infinity)?"Límite de artículos alcanzado":""
  function adjust(n:number){
-   const next=products.filter(p=>p.id!==i.id)
-   if(q+n>0)next.push({id:i.id,qty:q+n})
+   if(n>0&&reason)return
+   const next=q?products.map(p=>p.id===i.id?{...p,qty:q+n}:p).filter(p=>p.qty>0):[...products,{id:i.id,qty:1}]
    update(next,boxEntry?.message)
  }
  const price=line(i,total||1,data.discounts)
@@ -155,7 +159,6 @@ function Builder({mode,id}:{mode:string|null;id:string|null}){
  const panel=useRef<HTMLDialogElement>(null)
  const state=useCatalog(),data=state.data,s=data?.settings
  const [step,go]=useState(0),[editing,edit]=useState(-1)
- const [isPending,startMotion]=useTransition()
  const [draft,save]=useState<Draft>()
  const [order,show]=useState<Order>(),[busy,wait]=useState(false),[error,warn]=useState("")
  const [fields,change]=useState({name:"",phone:"",address:"",notes:""})
@@ -206,7 +209,7 @@ function Builder({mode,id}:{mode:string|null;id:string|null}){
  const item=(id:string)=>data.items.find(i=>i.id===id&&i.active&&!i.archived)
  const name=(id:string)=>{const i=item(id);return i?nameOf(i):"Artículo no disponible"}
  function update(cart:CartEntry[]){
-   startMotion(()=>save({cart,idempotency:crypto.randomUUID()}))
+   save({cart,idempotency:crypto.randomUUID()})
    warn("")
  }
  function choose(index:number){edit(index);go(1)}
@@ -265,7 +268,7 @@ function Builder({mode,id}:{mode:string|null;id:string|null}){
    )}
    {inCheckout?<Summary lines={lines} total={total} fee={fee}/>:<div>
      {fee>0&&<p className="row">Cargo adicional <span>{money(fee)}</span></p>}
-     <p className="row"><strong>Total del pedido</strong><strong>{money(total)}</strong></p>
+     <p className="row"><strong>Total del pedido</strong><strong aria-live="polite">{money(total)}</strong></p>
    </div>}
  </>
  const locked=busy||(step===4&&!valid)||(step===1&&(box?!boxValid:!singles.length))||step===6&&(!s.yape||!valid)
@@ -275,11 +278,11 @@ function Builder({mode,id}:{mode:string|null;id:string|null}){
  }}>{action}<ArrowRight size={17} aria-hidden="true"/></button>
 
  return <Shell data={data}>
-  <section className="er-builder" id="paso" key={step} aria-busy={isPending}>
+  <section className="er-builder" id="paso" key={step}>
    <div className="er-top">
     <div>
      <p className="eyebrow">{inCheckout?"Tu pedido":step===1&&!box?"Elige sin caja":"Cajas personalizadas"}</p>
-     <h1 tabIndex={-1} ref={heading} data-reveal="editorial">{title}</h1>
+     <h1 tabIndex={-1} ref={heading} data-reveal={step<5?"editorial":undefined}>{title}</h1>
     </div>
     {(step!==1||box)&&<Progress labels={progress} current={inCheckout?step-4:step===3?progress.length-1:step}/>}
    </div>
@@ -372,7 +375,7 @@ function Builder({mode,id}:{mode:string|null;id:string|null}){
      <div className="er-sticky">
       <button className="er-toggle" aria-haspopup="dialog" onClick={()=>panel.current?.showModal()}>Ver resumen <ChevronUp size={18}/></button>
       <ViewTransition update="er-summary-update" default="none"><strong aria-live="polite">Total {money(total)}</strong></ViewTransition>
-      {capacityLabel&&<ViewTransition update="er-summary-update" default="none"><small>{capacityLabel}</small></ViewTransition>}
+      {capacityLabel&&<ViewTransition update="er-summary-update" default="none"><small>{capacityLabel}{box&&" · Libres "+Math.max(0,box.max-used)}</small></ViewTransition>}
       {nextButton}
      </div>
     </aside>

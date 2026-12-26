@@ -101,7 +101,7 @@ function ExperienceMotion(){
  useEffect(()=>{
   document.documentElement.classList.add("motion-ready")
   const reduce=window.matchMedia("(prefers-reduced-motion: reduce)")
-  const seen=new Set<Element>()
+  const seen=new WeakSet<Element>()
   let observer:IntersectionObserver|null=null
   if("IntersectionObserver" in window)observer=new IntersectionObserver(entries=>{
    for(const entry of entries)if(entry.isIntersecting){entry.target.classList.add("is-revealed");observer?.unobserve(entry.target)}
@@ -111,7 +111,7 @@ function ExperienceMotion(){
    seen.add(item)
    if(reduce.matches){item.classList.add("is-revealed");return}
    const group=item.parentElement?.closest<HTMLElement>("[data-stagger]")
-   if(group)item.style.setProperty("--reveal-delay",Math.max(0,Array.from(group.children).indexOf(item))*65+"ms")
+   if(group)item.style.setProperty("--reveal-delay",Math.min(3,Math.max(0,Array.from(group.children).indexOf(item)))*55+"ms")
    if(observer)observer.observe(item);else item.classList.add("is-revealed")
   })
   scan(document)
@@ -146,7 +146,7 @@ export function Shell({children,data,code}:{children:React.ReactNode;data?:Catal
  <a className="skip" href="#contenido">Saltar al contenido</a>
  <div className="announcement"><Sparkle size={13} aria-hidden/> Detalles y regalos personalizados en Perú <Sparkle size={13} aria-hidden/></div>
  <header className="site-head"><div className="wrap mast"><Navigation data={data}/></div></header>
- <main id="contenido" tabIndex={-1}><ViewTransition default="er-page">{children}</ViewTransition></main>
+ <main id="contenido" tabIndex={-1}><ViewTransition default="none" enter="er-page" exit="er-page">{children}</ViewTransition></main>
  <footer className="site-foot" id="contacto"><div className="wrap">
  <div><Brand data={data}/><p>Detalles para regalar y regalarte.</p></div>
  <div><strong>Tienda</strong><Link href="/catalogo">Catálogo</Link><Link href="/crear?modo=caja">Arma tu caja</Link><Link href="/ticket">Mis pedidos</Link></div>
