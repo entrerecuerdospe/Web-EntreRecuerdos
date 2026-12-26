@@ -27,3 +27,7 @@ Revisar el ritmo y el recorte de las máscaras en Safari y Firefox, comprobar el
 ### Recuperacion de contenido visible
 
 Los reveals ya no ocultan contenido esperando a IntersectionObserver. El hero, las categorias y los productos permanecen visibles aun si JavaScript, hidratacion u observadores fallan; la clase observada solo activa una animacion de entrada breve cuando el usuario no reduce el movimiento.
+
+## Fase 05
+
+La animación er-editorial-reveal conserva el desplazamiento y la opacidad durante 620 ms, con relleno backwards. No aplicar clip-path al texto, ni siquiera inset(0). Las máscaras corresponden a la acuarela y las fotos. La cascada se limita a 165 ms. FLIP mide posiciones relativas al selector al filtrar, sin incluir el desplazamiento de página. La fase 06 puede animar el valor mostrado en respuesta a un cambio, manteniendo síncronos los controles. Se reutilizan CSS, IntersectionObserver, Web Animations y React ViewTransition.

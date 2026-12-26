@@ -15,3 +15,7 @@ Detalles personales y regalos a medida en Perú. Hablar de la persona que recibe
 - Instagram oficial [entrerecuerdos.pe](https://www.instagram.com/entrerecuerdos.pe/). WhatsApp, horario y correo dependen de la configuración de la tienda.
 
 Para la dirección artística posterior, conservar la relación entre el fondo marfil, las ilustraciones y el tamaño de lectura móvil. Ajustar el tratamiento de fotografías solo cuando existan archivos comerciales autorizados.
+
+## Fase 05
+
+El titular conserva el contraste entre Cormorant Garamond recta y cursiva, junto a la acuarela. El eje de la primera línea se alinea con la acción de armar la caja en escritorio. En móvil se centra el conjunto y la ilustración sigue al texto. La silueta del lazo y la curva completa de la g deben leerse sin recortes.

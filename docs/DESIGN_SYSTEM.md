@@ -35,3 +35,7 @@ El borde de control #947E7B tiene contraste 3.71 a 1 sobre papel. Los cálculos 
 - Collection, Photo y Price muestran ficha y precio por variante. Las miniaturas tienen selección programática. Los estados agotados añaden una etiqueta y omiten la compra. Si la consulta excluye artículos sin stock, solo se muestran los devueltos. Orden y filtros utilizan los parámetros de URL.
 - Los componentes privados separan consulta, pago, preparación y entrega. No mostrar claves o datos de contacto en el listado. El panel separa navegación, filtros y acciones según el rol. Consultar BOX_BUILDER.md, CHECKOUT.md, ADMIN_PANEL.md y MOTION_SYSTEM.md.
 - Verificar los cambios con tests/store-browser.mjs, tests/browser.mjs y tests/admin-browser.mjs sobre el HTML recién compilado. Los datos de prueba se interceptan en el navegador.
+
+## Fase 05
+
+Marfil #fdf8ee y papel #fffcf7 son superficies. Tinta #38282d, vino #88384c y baya #692337 definen lectura, acción y énfasis. Mantener DM Sans para controles y cifras tabulares. El titular usa --leading-display (1.09) con la escala fluida original. --leading-title (1.14) aporta espacio vertical en títulos de tienda, pedidos y gestión. La guía compacta dispone la ilustración junto al paso y su explicación. Revisar a 150 % y con fuentes alternativas.

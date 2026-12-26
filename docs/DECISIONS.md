@@ -14,3 +14,7 @@
 5. El carrito y el constructor comparten el borrador de la pestaña y la función de estimación. El servidor sigue determinando importes y reservas. Las vistas de caja y de carrito se distinguen por modo en /crear. El sitemap enlaza el catálogo y excluye el checkout marcado noindex.
 6. La cuenta de esta fase es el área de pedidos de invitado. No hay autenticación de comprador ni endpoint de lectura de capturas para el comprador. El flujo conserva la consulta individual autorizada, los datos de contacto del pedido, el historial de la sesión y el cierre de acceso. No almacenar perfiles en el dispositivo para suplir una cuenta de servidor.
 7. El modo de venta cerrado muestra alternativas de contacto. El chat pasó al pie para no tapar cantidades, formularios o acciones inferiores. No se tocaron permisos, tablas, configuración de cobro ni el despliegue. La integración externa de fase 02 sigue pendiente.
+
+## Fase 05
+
+Se conserva la escala original. El recorte se reprodujo con la máscara final incluso en reposo. Un aumento de interlínea por sí solo seguiría dependiendo de las métricas de cada fuente. Por ello se retiró la máscara del texto. Las altas de productos y la escritura de dedicatorias no deben pasar por startTransition porque una segunda interacción puede leer la selección anterior.
