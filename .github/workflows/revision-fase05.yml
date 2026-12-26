@@ -6,7 +6,7 @@ permissions:
   contents: read
 jobs:
   navegador:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 12
     steps:
       - uses: actions/checkout@v4
@@ -25,9 +25,11 @@ jobs:
       - run: |
           export PW="$RUNNER_TEMP/browser/node_modules/playwright"
           node tests/typography-browser.mjs
-          node tests/store-browser.mjs
-          node tests/browser.mjs
-          node tests/admin-browser.mjs
+          result=0
+          for suite in store-browser browser admin-browser; do
+            node tests/$suite.mjs || result=1
+          done
+          exit "$result"
       - uses: actions/upload-artifact@v4
         if: always()
         with:
