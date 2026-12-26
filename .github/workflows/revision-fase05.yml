@@ -1,0 +1,35 @@
+name: Revisión visual de fase 05
+on:
+  push:
+    branches: [revision/fase-05-tipografia]
+permissions:
+  contents: read
+jobs:
+  navegador:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: npm ci
+      - run: npm test
+      - run: npm run lint
+      - run: npm run typecheck
+      - run: npm run build -- --webpack
+      - run: npm install --prefix "$RUNNER_TEMP/browser" playwright@1.56.1
+      - run: '"$RUNNER_TEMP/browser/node_modules/.bin/playwright" install chromium'
+      - run: |
+          export PW="$RUNNER_TEMP/browser/node_modules/playwright"
+          node tests/store-browser.mjs
+          node tests/browser.mjs
+          node tests/admin-browser.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: capturas
+          path: output/phase3
+          retention-days: 3
