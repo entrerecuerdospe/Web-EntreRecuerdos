@@ -24,6 +24,7 @@ jobs:
       - run: '"$RUNNER_TEMP/browser/node_modules/.bin/playwright" install chromium'
       - run: |
           export PW="$RUNNER_TEMP/browser/node_modules/playwright"
+          node tests/typography-browser.mjs
           node tests/store-browser.mjs
           node tests/browser.mjs
           node tests/admin-browser.mjs
